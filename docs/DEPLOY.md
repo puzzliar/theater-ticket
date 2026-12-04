@@ -20,7 +20,7 @@
 | `STRIPE_WEBHOOK_SECRET` | (任意)Step 3参照 | |
 | `RESEND_API_KEY` | (任意)Resendキー | 未設定の間はメール送信スキップ |
 | `EMAIL_FROM` | `PUZZLIAR チケット <tickets@puzzliar.jp>` | Resend側でドメイン認証が必要 |
-| `CRON_SECRET` | 任意のランダム文字列 | Cron保護(Vercelが自動でヘッダ付与) |
+| `CRON_SECRET` | **本番必須**。ランダム文字列(例: `openssl rand -hex 32`) | リマインドCronの保護。**未設定だと本番では `/api/cron/send-reminders` が常に401**。呼び出し側は `Authorization: Bearer <CRON_SECRET>` ヘッダを付与(運用メモ参照) |
 
 4. Deploy を実行
 
@@ -71,4 +71,7 @@
 - **DB**: 共有Supabaseプロジェクト(`wiqnmebudaadwqdaxwko`)に `tk_` プレフィックスで同居(物販システムと同一基盤・共通Auth方針)
 - **契約ビュー**: 事前物販OSは `tk_ticket_sales_by_cast_v1` のみ参照可(ギャラ合算連携用)
 - **リマインドメール**: `/api/cron/send-reminders` を10分毎に叩くと開演55〜75分前の注文にQRページURLを送付する(`RESEND_API_KEY` 設定時のみ)。VercelのHobbyプランはCronが1日1回までのため、Supabaseのpg_cron(pg_net)または外部Cronサービスから呼び出す(Resend設定時にあわせてセットアップする)
+  - 呼び出し時は必ず `Authorization: Bearer <CRON_SECRET>` ヘッダを付与すること(ヘッダなし・不一致は401。本番で `CRON_SECRET` 未設定の場合も常に401)
+  - 例(外部Cron/curl): `curl -H "Authorization: Bearer $CRON_SECRET" https://ticket.puzzliar.jp/api/cron/send-reminders`
+  - 例(Supabase pg_cron + pg_net): `select net.http_get(url := 'https://ticket.puzzliar.jp/api/cron/send-reminders', headers := jsonb_build_object('Authorization', 'Bearer <CRON_SECRET>'));` を `cron.schedule('send-reminders', '*/10 * * * *', $$ ... $$)` で登録(秘密値はSupabase Vault等で管理し、SQLに直書きしたままリポジトリへコミットしない)
 - **期限切れ仮押さえ**: ページアクセス時に随時クリーンアップ(35分で失効)

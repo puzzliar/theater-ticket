@@ -6,8 +6,13 @@ import { SITE_URL, ORG_ID } from "@/lib/constants";
 // 開演1時間前のQRメール送付(要件5.4)。Vercel Cronから10分おきに実行。
 // 対象: 開演55〜75分前のステージの支払済み注文(送付済みはaudit_logで冪等化)
 export async function GET(req: NextRequest) {
+  // fail closed: 本番でCRON_SECRET未設定なら常に拒否。開発時のみ未設定でも呼び出しを許可する
   const secret = process.env.CRON_SECRET;
-  if (secret && req.headers.get("authorization") !== `Bearer ${secret}`) {
+  if (secret) {
+    if (req.headers.get("authorization") !== `Bearer ${secret}`) {
+      return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+    }
+  } else if (process.env.NODE_ENV === "production") {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
 
