@@ -3,7 +3,8 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import { sendEmail } from "@/lib/email";
 import { SITE_URL, ORG_ID } from "@/lib/constants";
 
-// 開演1時間前のQRメール送付(要件5.4)。Vercel Cronから10分おきに実行。
+// 開演1時間前のQRメール送付(要件5.4)。外部スケジューラ(Supabase pg_cron+pg_net または外部Cronサービス)から
+// 10分おきに `Authorization: Bearer <CRON_SECRET>` 付きで呼び出す(docs/DEPLOY.md 運用メモ参照)。
 // 対象: 開演55〜75分前のステージの支払済み注文(送付済みはaudit_logで冪等化)
 export async function GET(req: NextRequest) {
   // fail closed: 本番でCRON_SECRET未設定なら常に拒否。開発時のみ未設定でも呼び出しを許可する
