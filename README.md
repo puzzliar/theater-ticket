@@ -11,6 +11,7 @@
 - Next.js (App Router) + TypeScript + Tailwind CSS
 - Supabase (PostgreSQL + RLS + Auth) — 物販システム群と同一プロジェクト共有(`tk_` プレフィックス)
 - Stripe Checkout(未設定時はモック決済モード)
+- Cloudflare Turnstile(購入時のボット対策。未設定時は検証スキップ)
 - Resend(メール送信・任意)/ Vercel Cron(開演前リマインド)
 
 ## 主な画面
@@ -30,5 +31,15 @@ cp .env.example .env.local   # 値を設定
 npm install
 npm run dev
 ```
+
+### E2Eテスト(Playwright)
+
+```bash
+npm run test:e2e
+```
+
+- 本物の Supabase / Stripe / Resend は使わない(Supabase はメモリ上のスタブ `e2e/support/supabase-stub.mjs`、決済はモック決済モード)
+- Turnstile は Cloudflare 公式のテスト用キーを使用するため `challenges.cloudflare.com` への通信が必要
+- テスト用設定で `next build` するため、実行後に `npm start` する場合は再ビルドすること
 
 DBスキーマは Supabase のマイグレーション(`ticket_system_initial_schema` ほか)として適用済み。

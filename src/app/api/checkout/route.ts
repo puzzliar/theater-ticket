@@ -2,18 +2,36 @@ import { NextRequest, NextResponse } from "next/server";
 import { createOnlineOrder, finalizeOrder, OrderError, type CartItem } from "@/lib/orders";
 import { getStripe } from "@/lib/stripe";
 import { SITE_URL } from "@/lib/constants";
+import { clientIpFrom, verifyTurnstile } from "@/lib/turnstile";
 
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { eventId, stageId, castId, buyerName, buyerEmail, items } = body as {
+    const { eventId, stageId, castId, buyerName, buyerEmail, items, turnstileToken } = body as {
       eventId: string;
       stageId: string;
       castId: string | null;
       buyerName: string;
       buyerEmail: string;
       items: CartItem[];
+      turnstileToken?: string;
     };
+
+    // ボット対策(Cloudflare Turnstile)。注文作成・座席の仮押さえ・Stripe Checkout Session作成より前に検証する
+    const human = await verifyTurnstile(turnstileToken, { action: "checkout", remoteIp: clientIpFrom(req.headers) });
+    if (!human.ok) {
+      if (human.reason === "unavailable") {
+        return NextResponse.json(
+          { error: "ただいま確認処理が混み合っています。少し待ってからもう一度お試しください。", code: "turnstile_unavailable" },
+          { status: 503 },
+        );
+      }
+      return NextResponse.json(
+        { error: "ボット対策の確認に失敗しました。もう一度「決済へ進む」を押してください。", code: "turnstile_failed" },
+        { status: 403 },
+      );
+    }
+
     if (!eventId || !stageId || !buyerName || !buyerEmail || !Array.isArray(items)) {
       return NextResponse.json({ error: "入力が不正です" }, { status: 400 });
     }

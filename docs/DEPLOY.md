@@ -21,6 +21,8 @@
 | `RESEND_API_KEY` | (任意)Resendキー | 未設定の間はメール送信スキップ |
 | `EMAIL_FROM` | `PUZZLIAR チケット <tickets@puzzliar.jp>` | Resend側でドメイン認証が必要 |
 | `CRON_SECRET` | 任意のランダム文字列 | Cron保護(Vercelが自動でヘッダ付与) |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Cloudflare Turnstile のサイトキー | 購入時のボット対策。Step 4参照 |
+| `TURNSTILE_SECRET_KEY` | 同シークレットキー | **秘匿**。未設定の間は検証スキップ。サイトキーと必ずセットで設定 |
 
 4. Deploy を実行
 
@@ -48,6 +50,23 @@
 3. 表示される Signing secret (`whsec_...`) を `STRIPE_WEBHOOK_SECRET` に設定して再デプロイ
 
 > ⚠️ **モック決済モードについて**: `STRIPE_SECRET_KEY` 未設定の間、購入フローは「テスト決済」として課金なしで確定します(画面に明示されます)。実売前に必ずStripeキーを設定し、デモ公演を非公開にしてください。
+
+## Step 4. Cloudflare Turnstile(購入のボット対策)の有効化
+
+ホスティングは Vercel のまま、Turnstile だけを使う(Cloudflare へのドメイン移管・DNS変更は不要)。
+
+1. Cloudflare ダッシュボード → Turnstile → Add widget
+   - Hostname: `ticket.puzzliar.jp`(プレビュー環境でも使う場合は該当ホストも追加)
+   - Widget Mode: **Managed**(推奨。通常は何も表示されず、怪しいアクセスにだけチェックボックスを表示)
+     - アプリ側は `appearance: interaction-only` で描画するため、購入者の大半は追加操作なし
+2. 発行された Site Key / Secret Key を Vercel の `NEXT_PUBLIC_TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET_KEY` に設定して**再デプロイ**
+   (`NEXT_PUBLIC_` はビルド時に埋め込まれるため、再デプロイが必要)
+3. 本番で1件購入し、完了画面まで進めることを確認
+4. **Preview 環境**(`*.vercel.app`)はホスト名が本番キーと一致しないため、Vercel の Preview 環境変数には公式テスト用キー(`.env.example` の値)を設定する。本番(Production)にテスト用キーを入れないこと(ログに警告が出る)
+
+- 検証箇所: `POST /api/checkout`(注文作成・座席仮押さえ・Stripe Checkout Session 作成より前)。失敗時は 403 で、決済には進まない
+- Cloudflare に到達できない場合も購入を止める(fail-closed。503「少し待ってからもう一度」)
+- **本物のキーはリポジトリにコミットしない**(公開リポジトリ)。開発・E2E は公式テスト用キーを使う(`.env.example` 参照)
 
 ## 初期アカウント・デモデータ(設定済み)
 

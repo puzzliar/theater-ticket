@@ -1,9 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { AreaRow, SeatClassRow, SeatRow, StockRow, TicketTypeRow } from "@/lib/types";
 import { yen } from "@/lib/format";
 import SeatMap from "@/components/SeatMap";
+import Turnstile, { type TurnstileHandle } from "@/components/Turnstile";
 
 interface Props {
   eventId: string;
@@ -16,6 +17,8 @@ interface Props {
   stock: StockRow[];
   casts: { id: string; name: string; slug: string }[];
   defaultCastId: string | null;
+  // Cloudflare Turnstile のサイトキー。null の場合はボット検証なし(サーバー側も無効)
+  turnstileSiteKey: string | null;
 }
 
 export default function PurchaseForm(props: Props) {
@@ -28,6 +31,16 @@ export default function PurchaseForm(props: Props) {
   const [buyerEmail, setBuyerEmail] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const turnstileRef = useRef<TurnstileHandle>(null);
+
+  // Stripe画面から「戻る」で bfcache 復元されたとき、「処理中...」のまま押せなくなるのを防ぐ
+  useEffect(() => {
+    const onPageShow = (e: PageTransitionEvent) => {
+      if (e.persisted) setSubmitting(false);
+    };
+    window.addEventListener("pageshow", onPageShow);
+    return () => window.removeEventListener("pageshow", onPageShow);
+  }, []);
 
   const areaById = useMemo(() => new Map(props.areas.map((a) => [a.id, a])), [props.areas]);
   const typeBySc = useMemo(() => {
@@ -63,6 +76,17 @@ export default function PurchaseForm(props: Props) {
     if (!buyerName.trim()) return setError("お名前を入力してください");
     if (!/.+@.+\..+/.test(buyerEmail)) return setError("メールアドレスを正しく入力してください");
     setSubmitting(true);
+    let turnstileToken: string | null = null;
+    if (props.turnstileSiteKey) {
+      // 通常はページ表示中に取得済みのため待ち時間なし
+      turnstileToken = (await turnstileRef.current?.getToken()) ?? null;
+      if (!turnstileToken) {
+        setSubmitting(false);
+        return setError(
+          "ボット対策の確認が完了していません。確認用のチェックボックスが表示されている場合は操作してから、もう一度お試しください。",
+        );
+      }
+    }
     try {
       const res = await fetch("/api/checkout", {
         method: "POST",
@@ -74,12 +98,15 @@ export default function PurchaseForm(props: Props) {
           buyerName: buyerName.trim(),
           buyerEmail: buyerEmail.trim(),
           items: items.map(({ ticketTypeId, qty, seatIds }) => ({ ticketTypeId, qty, seatIds })),
+          turnstileToken,
         }),
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error ?? "エラーが発生しました");
       window.location.href = json.url;
     } catch (e) {
+      // トークンは1回限り有効。再送に備えて取り直す
+      turnstileRef.current?.reset();
       setError(e instanceof Error ? e.message : String(e));
       setSubmitting(false);
     }
@@ -235,7 +262,16 @@ export default function PurchaseForm(props: Props) {
             {submitting ? "処理中..." : "決済へ進む"}
           </button>
         </div>
-        {error && <p className="mt-3 text-sm text-red-400">{error}</p>}
+        {props.turnstileSiteKey && (
+          <div className="mt-3">
+            <Turnstile ref={turnstileRef} siteKey={props.turnstileSiteKey} action="checkout" />
+          </div>
+        )}
+        {error && (
+          <p role="alert" className="mt-3 text-sm text-red-400">
+            {error}
+          </p>
+        )}
         <p className="mt-3 text-xs text-neutral-500">
           お支払い完了後、チケット(QRコード)ページのURLをメールでお送りします。購入者都合のキャンセルは販売額の5%+決済手数料を差し引いて返金します。
         </p>

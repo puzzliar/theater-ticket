@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { cleanupExpiredHolds, takenSeatIds } from "@/lib/orders";
 import { fmtDateTime } from "@/lib/format";
+import { turnstileSiteKeyForClient } from "@/lib/turnstile";
 import PurchaseForm from "./PurchaseForm";
 
 export const dynamic = "force-dynamic";
@@ -74,6 +75,7 @@ export default async function PurchasePage({
         stock={stock ?? []}
         casts={casts ?? []}
         defaultCastId={defaultCastId}
+        turnstileSiteKey={turnstileSiteKeyForClient()}
       />
     </div>
   );
