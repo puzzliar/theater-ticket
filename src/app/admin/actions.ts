@@ -184,6 +184,30 @@ export async function createAccount(formData: FormData) {
   revalidatePath("/admin");
 }
 
+// 2段階認証のリセット(スマートフォンの紛失・機種変更時)。対象者は次回ログイン時に設定し直す
+export async function adminResetMfa(userId: string) {
+  const actor = await requireRole("admin");
+  const admin = supabaseAdmin();
+  // このアプリのアカウントに限る(共有 Supabase の他システムのユーザーは対象外)
+  const { data: target } = await admin.from("tk_app_users").select("user_id").eq("user_id", userId).maybeSingle();
+  if (!target) throw new Error("アカウントが見つかりません");
+  const { data, error } = await admin.auth.admin.mfa.listFactors({ userId });
+  if (error) throw new Error(error.message);
+  for (const f of data?.factors ?? []) {
+    const { error: delErr } = await admin.auth.admin.mfa.deleteFactor({ userId, id: f.id });
+    if (delErr) throw new Error(delErr.message);
+  }
+  await admin.from("tk_audit_logs").insert({
+    org_id: ORG_ID,
+    actor_user_id: actor.userId,
+    action: "mfa.reset",
+    target_table: "tk_app_users",
+    target_id: userId,
+    detail: { factors: (data?.factors ?? []).length },
+  });
+  revalidatePath("/admin");
+}
+
 export async function adminCancelOrder(orderId: string, eventId: string, reason: "buyer" | "organizer") {
   const user = await requireRole("admin");
   await cancelOrder({ orderId, reason, actorUserId: user.userId });

@@ -1,5 +1,13 @@
 import { defineConfig, devices } from "@playwright/test";
-import { FAIL_URL, PASS_URL, STUB_PORT, STUB_URL, TURNSTILE_TEST_KEYS } from "./e2e/support/constants";
+import {
+  FAIL_URL,
+  OFF_URL,
+  PASS_URL,
+  SERVICE_ROLE_KEY,
+  STUB_PORT,
+  STUB_URL,
+  TURNSTILE_TEST_KEYS,
+} from "./e2e/support/constants";
 
 // E2E は本物の Supabase / Stripe / Resend を一切使わない:
 // - Supabase … e2e/support/supabase-stub.mjs(メモリ上のスタブ)
@@ -12,7 +20,7 @@ import { FAIL_URL, PASS_URL, STUB_PORT, STUB_URL, TURNSTILE_TEST_KEYS } from "./
 const appEnv = {
   NEXT_PUBLIC_SUPABASE_URL: STUB_URL,
   NEXT_PUBLIC_SUPABASE_ANON_KEY: "e2e-dummy-anon-key",
-  SUPABASE_SERVICE_ROLE_KEY: "e2e-dummy-service-role-key",
+  SUPABASE_SERVICE_ROLE_KEY: SERVICE_ROLE_KEY,
   NEXT_PUBLIC_SITE_URL: PASS_URL,
   STRIPE_SECRET_KEY: "",
   STRIPE_WEBHOOK_SECRET: "",
@@ -41,7 +49,7 @@ export default defineConfig({
     {
       command: "node e2e/support/supabase-stub.mjs",
       url: `${STUB_URL}/__test/state`,
-      env: { SUPABASE_STUB_PORT: String(STUB_PORT) },
+      env: { SUPABASE_STUB_PORT: String(STUB_PORT), STUB_SERVICE_ROLE_KEY: SERVICE_ROLE_KEY },
       reuseExistingServer: false,
     },
     {
@@ -55,6 +63,13 @@ export default defineConfig({
       command: "npx next start -p 3101 -H 127.0.0.1",
       url: FAIL_URL + "/order/complete",
       env: { ...appEnv, TURNSTILE_SECRET_KEY: TURNSTILE_TEST_KEYS.secretFail },
+      reuseExistingServer: false,
+    },
+    {
+      // 緊急停止手順(TURNSTILE_SECRET_KEY を削除)を適用した状態
+      command: "npx next start -p 3102 -H 127.0.0.1",
+      url: OFF_URL + "/order/complete",
+      env: { ...appEnv, TURNSTILE_SECRET_KEY: "" },
       reuseExistingServer: false,
     },
   ],

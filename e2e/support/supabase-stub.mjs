@@ -2,18 +2,26 @@
 // 本物の Supabase や秘密情報なしで購入フロー(公演ページ表示→注文作成→モック決済確定)を通すためのもの。
 // 対応範囲は購入フローが使うクエリのみ(eq/neq/in/lt/lte/gt/gte/is/not.is/cs、to-one の埋め込み、rpc 1種)。
 //
+// 認証(/auth/v1)はパスワードログイン・TOTPの2段階認証・管理者APIのみ再現する。
+// アクセストークンは署名なしのJWT風文字列で、正当性はスタブ側のセッション表で判定する(本物では Auth サーバーが検証)。
+//
 // テスト用エンドポイント:
-//   GET  /__test/state  … 全テーブルの中身
+//   GET  /__test/state  … 全テーブルの中身(+ 認証要素 __auth_factors)
 //   POST /__test/reset  … フィクスチャに戻す
 import http from "node:http";
 import { randomUUID, randomBytes } from "node:crypto";
-import { FIXTURE } from "./fixture.mjs";
+import { FIXTURE, AUTH_USERS, STAFF_PASSWORD } from "./fixture.mjs";
+import { base32Encode, verifyTotp } from "./totp.mjs";
 
 const PORT = Number(process.env.SUPABASE_STUB_PORT ?? 54329);
 
 let db;
+let factors; // { id, user_id, factor_type, status, secret, created_at, updated_at }
+let sessions; // access_token / refresh_token -> { userId, aal, sessionId }
 function reset() {
   db = structuredClone(FIXTURE.tables);
+  factors = [];
+  sessions = new Map();
 }
 reset();
 
@@ -24,6 +32,12 @@ const FK = {
   tk_areas: "area_id",
   tk_seat_classes: "seat_class_id",
   tk_ticket_types: "ticket_type_id",
+};
+
+// one-to-many の埋め込み: 埋め込み名 → 子テーブル側の外部キー列(親の id を参照)
+const REVERSE_FK = {
+  tk_order_items: "order_id",
+  tk_guest_reservations: "order_id",
 };
 
 const DEFAULTS = {
@@ -150,11 +164,19 @@ function embed(rows, select) {
     let keep = true;
     for (const e of embeds) {
       const fk = FK[e.name];
-      if (!fk) throw new Error(`unsupported embed: ${e.name}`);
-      const target = (db[e.name] ?? []).find((t) => t.id === row[fk]);
-      const nested = target ? embed([target], e.select)[0] : null;
-      if (!nested && e.inner) keep = false;
-      copy[e.name] = nested;
+      const reverse = REVERSE_FK[e.name];
+      if (fk && fk in row) {
+        const target = (db[e.name] ?? []).find((t) => t.id === row[fk]);
+        const nested = target ? embed([target], e.select)[0] : null;
+        if (!nested && e.inner) keep = false;
+        copy[e.name] = nested;
+      } else if (reverse) {
+        const children = (db[e.name] ?? []).filter((t) => t[reverse] === row.id);
+        if (children.length === 0 && e.inner) keep = false;
+        copy[e.name] = embed(children, e.select);
+      } else {
+        throw new Error(`unsupported embed: ${e.name}`);
+      }
     }
     if (keep) out.push(copy);
   }
@@ -173,8 +195,14 @@ function applyOrderLimit(rows, params) {
   return out;
 }
 
+const CORS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "*",
+  "Access-Control-Allow-Methods": "GET,POST,PUT,PATCH,DELETE,OPTIONS",
+};
+
 function send(res, status, body, headers = {}) {
-  res.writeHead(status, { "Content-Type": "application/json", ...headers });
+  res.writeHead(status, { "Content-Type": "application/json", ...CORS, ...headers });
   res.end(body === undefined ? "" : JSON.stringify(body));
 }
 
@@ -213,12 +241,149 @@ async function readBody(req) {
   return text ? JSON.parse(text) : undefined;
 }
 
+// ---------- 認証(GoTrue)の最小再現 ----------
+function b64url(obj) {
+  return Buffer.from(JSON.stringify(obj)).toString("base64url");
+}
+
+function userJson(id) {
+  const u = AUTH_USERS.find((x) => x.id === id);
+  return {
+    id: u.id,
+    aud: "authenticated",
+    role: "authenticated",
+    email: u.email,
+    app_metadata: { provider: "email" },
+    user_metadata: {},
+    created_at: "2026-01-01T00:00:00Z",
+    factors: factors
+      .filter((f) => f.user_id === id)
+      .map(({ id: fid, factor_type, status, created_at, updated_at }) => ({
+        id: fid,
+        factor_type,
+        status,
+        friendly_name: "",
+        created_at,
+        updated_at,
+      })),
+  };
+}
+
+function issueSession(userId, aal, sessionId = randomUUID()) {
+  const now = Math.floor(Date.now() / 1000);
+  const access = [
+    b64url({ alg: "HS256", typ: "JWT" }),
+    b64url({ sub: userId, aal, amr: [{ method: aal === "aal2" ? "totp" : "password", timestamp: now }], role: "authenticated", session_id: sessionId, iat: now, exp: now + 3600 }),
+    randomBytes(16).toString("base64url"),
+  ].join(".");
+  const refresh = randomBytes(16).toString("hex");
+  const info = { userId, aal, sessionId };
+  sessions.set(access, info);
+  sessions.set(refresh, info);
+  return { access_token: access, refresh_token: refresh, token_type: "bearer", expires_in: 3600, expires_at: now + 3600, user: userJson(userId) };
+}
+
+function bearer(req) {
+  const h = req.headers.authorization ?? "";
+  return sessions.get(h.replace(/^Bearer\s+/i, "")) ?? null;
+}
+
+function authError(res, status, code, message) {
+  return send(res, status, { code: status, error_code: code, msg: message, message });
+}
+
+async function handleAuth(req, res, url) {
+  const p = url.pathname.replace(/^\/auth\/v1/, "");
+  const isServiceRole = (req.headers.apikey ?? "") === process.env.STUB_SERVICE_ROLE_KEY;
+
+  if (p === "/token" && req.method === "POST") {
+    const body = (await readBody(req)) ?? {};
+    const grant = url.searchParams.get("grant_type");
+    if (grant === "password") {
+      const u = AUTH_USERS.find((x) => x.email === body.email);
+      if (!u || body.password !== STAFF_PASSWORD) return authError(res, 400, "invalid_credentials", "Invalid login credentials");
+      return send(res, 200, issueSession(u.id, "aal1"));
+    }
+    if (grant === "refresh_token") {
+      const s = sessions.get(body.refresh_token);
+      if (!s) return authError(res, 400, "refresh_token_not_found", "Invalid Refresh Token");
+      return send(res, 200, issueSession(s.userId, s.aal, s.sessionId));
+    }
+    return authError(res, 400, "unsupported_grant_type", "unsupported grant");
+  }
+
+  if (p === "/logout" && req.method === "POST") {
+    const s = bearer(req);
+    if (s) for (const [k, v] of sessions) if (v.sessionId === s.sessionId) sessions.delete(k);
+    res.writeHead(204, CORS);
+    return res.end();
+  }
+
+  if (p === "/user" && req.method === "GET") {
+    const s = bearer(req);
+    if (!s) return authError(res, 401, "bad_jwt", "invalid JWT");
+    return send(res, 200, userJson(s.userId));
+  }
+
+  // 管理者API(service role キー)
+  const adminMatch = p.match(/^\/admin\/users\/([^/]+)\/factors(?:\/([^/]+))?$/);
+  if (adminMatch) {
+    if (!isServiceRole) return authError(res, 403, "not_admin", "User not allowed");
+    const [, userId, factorId] = adminMatch;
+    if (req.method === "GET") return send(res, 200, userJson(userId).factors);
+    if (req.method === "DELETE") {
+      const f = factors.find((x) => x.id === factorId && x.user_id === userId);
+      factors = factors.filter((x) => x !== f);
+      return send(res, 200, { id: factorId });
+    }
+  }
+
+  // 本人による2段階認証の操作
+  const s = bearer(req);
+  if (p.startsWith("/factors") && !s) return authError(res, 401, "bad_jwt", "invalid JWT");
+  if (p === "/factors" && req.method === "POST") {
+    const secret = base32Encode(randomBytes(20));
+    const f = { id: randomUUID(), user_id: s.userId, factor_type: "totp", status: "unverified", secret, created_at: new Date().toISOString(), updated_at: new Date().toISOString() };
+    factors.push(f);
+    const uri = `otpauth://totp/PUZZLIAR:${encodeURIComponent(userJson(s.userId).email)}?secret=${secret}&issuer=PUZZLIAR`;
+    const qr = `<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rect width="10" height="10"/></svg>`;
+    return send(res, 200, { id: f.id, type: "totp", friendly_name: "", totp: { qr_code: qr, secret, uri } });
+  }
+  const fm = p.match(/^\/factors\/([^/]+)(\/challenge|\/verify)?$/);
+  if (fm) {
+    const f = factors.find((x) => x.id === fm[1] && x.user_id === s.userId);
+    if (!f) return authError(res, 404, "mfa_factor_not_found", "Factor not found");
+    if (fm[2] === "/challenge") {
+      return send(res, 200, { id: randomUUID(), type: "totp", expires_at: Math.floor(Date.now() / 1000) + 300 });
+    }
+    if (fm[2] === "/verify") {
+      const body = (await readBody(req)) ?? {};
+      if (!verifyTotp(f.secret, String(body.code ?? ""))) return authError(res, 422, "mfa_verification_failed", "Invalid TOTP code entered");
+      f.status = "verified";
+      f.updated_at = new Date().toISOString();
+      return send(res, 200, issueSession(s.userId, "aal2", s.sessionId));
+    }
+    if (req.method === "DELETE") {
+      if (f.status === "verified" && s.aal !== "aal2") return authError(res, 422, "insufficient_aal", "AAL2 required");
+      factors = factors.filter((x) => x !== f);
+      return send(res, 200, { id: f.id });
+    }
+  }
+  return authError(res, 404, "not_found", `auth stub: unsupported ${req.method} ${p}`);
+}
+
 const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, `http://${req.headers.host}`);
     const params = url.searchParams;
 
-    if (url.pathname === "/__test/state") return send(res, 200, db);
+    if (req.method === "OPTIONS") {
+      res.writeHead(204, CORS);
+      return res.end();
+    }
+    if (url.pathname.startsWith("/auth/v1/")) return await handleAuth(req, res, url);
+
+    if (url.pathname === "/__test/state") return send(res, 200, { ...db, __auth_factors: factors });
     if (url.pathname === "/__test/reset" && req.method === "POST") {
       reset();
       return send(res, 200, { ok: true });

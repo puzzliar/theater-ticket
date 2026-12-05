@@ -6,6 +6,7 @@ import { yen, fmtDateTime, PAYMENT_STATUS_LABEL, PAYMENT_METHOD_LABEL, SETTLEMEN
 import { calcGuarantee, type SoldUnit } from "@/lib/guarantee";
 import GuestReservationForm from "./GuestReservationForm";
 import { castCancelReservation } from "./actions";
+import AccountLink from "@/components/AccountLink";
 
 export const dynamic = "force-dynamic";
 
@@ -38,7 +39,10 @@ export default async function CastPage() {
 
   return (
     <div className="space-y-10">
-      <h1 className="text-2xl font-bold">キャストダッシュボード</h1>
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h1 className="text-2xl font-bold">キャストダッシュボード</h1>
+        <AccountLink />
+      </div>
       <p className="text-sm text-neutral-400">{user.displayName} さん</p>
       {sections.length === 0 && (
         <p className="text-neutral-400">出演公演がまだ登録されていません。主催者にお問い合わせください。</p>

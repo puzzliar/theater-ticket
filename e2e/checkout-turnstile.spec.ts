@@ -3,6 +3,7 @@ import {
   EVENT_ID,
   FAIL_URL,
   FREE_TICKET_TYPE_ID,
+  OFF_URL,
   PASS_URL,
   PURCHASE_PATH,
   STAGE_ID,
@@ -157,6 +158,24 @@ test.describe("POST /api/checkout × Turnstile(API)", () => {
     });
     expect(res.status()).toBe(200);
     expect((await res.json()).url).toContain("/order/complete?token=");
+    expect((await dbState(request)).tk_orders).toHaveLength(1);
+  });
+});
+
+test.describe("緊急停止手順(Cloudflare障害時に TURNSTILE_SECRET_KEY を削除)", () => {
+  test("ウィジェットを出さず、トークンなしでも従来どおり購入できる", async ({ page, request }) => {
+    let cloudflareRequests = 0;
+    page.on("request", (r) => {
+      if (r.url().startsWith("https://challenges.cloudflare.com/")) cloudflareRequests++;
+    });
+    await page.goto(`${OFF_URL}${PURCHASE_PATH}`);
+    await expect(page.getByTestId("turnstile")).toHaveCount(0);
+
+    await page.getByRole("combobox").selectOption("1");
+    await fillBuyer(page, "off@example.test");
+    await page.getByRole("button", { name: "決済へ進む" }).click();
+    await page.waitForURL(/\/order\/complete\?token=[0-9a-f]+&mock=1/);
+    expect(cloudflareRequests).toBe(0);
     expect((await dbState(request)).tk_orders).toHaveLength(1);
   });
 });

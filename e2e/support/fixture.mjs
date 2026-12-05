@@ -7,6 +7,14 @@ const AREA_FREE = "e2e00000-0000-4000-8000-000000000011";
 const SC_RESERVED = "e2e00000-0000-4000-8000-000000000020";
 const SC_FREE = "e2e00000-0000-4000-8000-000000000021";
 
+// 関係者アカウント(架空)。パスワードは全員共通
+export const STAFF_PASSWORD = "e2e-password-1234";
+export const AUTH_USERS = [
+  { id: "e2e00000-0000-4000-8000-0000000000a1", email: "admin@example.test", role: "admin", display_name: "E2E管理者" },
+  { id: "e2e00000-0000-4000-8000-0000000000c1", email: "cast@example.test", role: "cast", display_name: "テスト役者" },
+  { id: "e2e00000-0000-4000-8000-0000000000f1", email: "staff@example.test", role: "staff", display_name: "E2E受付" },
+];
+
 const startsAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
 
 const seats = [];
@@ -85,7 +93,7 @@ export const FIXTURE = {
         event_id: EVENT_ID,
         name: "テスト役者",
         slug: "tester",
-        user_id: null,
+        user_id: "e2e00000-0000-4000-8000-0000000000c1",
       },
     ],
     tk_stage_area_stock: [
@@ -93,6 +101,9 @@ export const FIXTURE = {
     ],
     tk_seats: seats,
     tk_guarantee_rules: [],
+    tk_app_users: AUTH_USERS.map((u) => ({ user_id: u.id, org_id: ORG_ID, role: u.role, display_name: u.display_name })),
+    tk_guest_reservations: [],
+    tk_audit_logs: [],
     tk_orders: [],
     tk_order_items: [],
     tk_seat_holds: [],

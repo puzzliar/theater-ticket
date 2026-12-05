@@ -2,6 +2,8 @@ export const STUB_PORT = 54329;
 export const STUB_URL = `http://127.0.0.1:${STUB_PORT}`;
 export const PASS_URL = "http://127.0.0.1:3100"; // Turnstile検証が常に成功するシークレットで起動
 export const FAIL_URL = "http://127.0.0.1:3101"; // Turnstile検証が常に失敗するシークレットで起動
+export const OFF_URL = "http://127.0.0.1:3102"; // 緊急停止手順(シークレットキー削除)後の状態
+export const SERVICE_ROLE_KEY = "e2e-dummy-service-role-key";
 
 // Cloudflare 公式のテスト用キー(公開値・本番では使えない)
 // https://developers.cloudflare.com/turnstile/troubleshooting/testing/
