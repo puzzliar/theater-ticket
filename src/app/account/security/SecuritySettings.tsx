@@ -37,24 +37,24 @@ export default function SecuritySettings({ enrolled, required }: { enrolled: boo
 
   return (
     <div className="space-y-6">
-      <section className="space-y-3 rounded-lg border border-neutral-800 bg-neutral-900 p-4">
+      <section className="space-y-3 rounded-lg border border-line bg-surface p-4">
         <h2 className="font-semibold">2段階認証</h2>
         <p className="text-sm" data-testid="mfa-status">
           {enrolled ? (
-            <span className="text-emerald-400">設定済み(ログイン時に認証アプリのコードが必要です)</span>
+            <span className="text-emerald-700">設定済み(ログイン時に認証アプリのコードが必要です)</span>
           ) : (
-            <span className="text-neutral-300">未設定</span>
+            <span className="text-fg-2">未設定</span>
           )}
         </p>
         {!enrolled && !enrolling && (
           <>
-            <p className="text-xs text-neutral-400">
+            <p className="text-xs text-muted">
               パスワードが漏れても、スマートフォンの認証アプリがなければログインできなくなります。設定をおすすめします。
             </p>
             <button
               type="button"
               onClick={() => setEnrolling(true)}
-              className="rounded-md bg-amber-500 px-4 py-2 text-sm font-semibold text-black hover:bg-amber-400"
+              className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-accent-ink hover:bg-accent-hover"
             >
               2段階認証を設定する
             </button>
@@ -69,7 +69,7 @@ export default function SecuritySettings({ enrolled, required }: { enrolled: boo
           />
         )}
         {enrolled && required && (
-          <p className="text-xs text-neutral-400">
+          <p className="text-xs text-muted">
             管理者アカウントは2段階認証が必須のため解除できません。スマートフォンを替える・紛失した場合は、他の管理者にリセットを依頼してください。
           </p>
         )}
@@ -78,19 +78,19 @@ export default function SecuritySettings({ enrolled, required }: { enrolled: boo
             type="button"
             onClick={unenroll}
             disabled={busy}
-            className="rounded-md border border-neutral-600 px-4 py-2 text-sm hover:bg-neutral-800 disabled:opacity-50"
+            className="rounded-md border border-line-strong px-4 py-2 text-sm hover:bg-surface-2 disabled:opacity-50"
           >
             {busy ? "処理中..." : "2段階認証を解除する"}
           </button>
         )}
         {error && (
-          <p role="alert" className="text-sm text-red-400">
+          <p role="alert" className="text-sm text-red-600">
             {error}
           </p>
         )}
       </section>
 
-      <button type="button" onClick={logout} className="text-sm text-neutral-400 underline hover:text-neutral-200">
+      <button type="button" onClick={logout} className="text-sm text-muted underline hover:text-fg">
         ログアウト
       </button>
     </div>

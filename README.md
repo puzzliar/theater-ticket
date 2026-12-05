@@ -1,9 +1,16 @@
-# 🎫 PUZZLIAR チケット販売管理システム
+# ZAGUMI — 🎭 ZAGUMIスケジュール / 🗂 ZAGUMIシフト / 🎫 ZAGUMIチケット
 
-小劇場の演劇公演向けチケット販売管理システム。指定席+自由席の混合販売、キャスト「扱い」管理とギャランティ連動、キャストによるゲスト予約、QRチェックインを提供する。
+小劇場向けブランド **ZAGUMI**（座組）の 3 つのサービスを 1 つのリポジトリで開発している。運営は PUZZLIAR。**アカウント（ZAGUMIアカウント）は共通（同じ Supabase Auth・`core_` 基盤）だが、サービスとしては独立**しており、別ドメイン・別 Vercel プロジェクトで配信する。環境変数 `NEXT_PUBLIC_APP` でどれとしてビルドするかを切り替える（`rehearsal`＝スケジュール、`shift`＝シフト、`brand`＝ブランドのトップ、未設定＝チケット販売）。ドメインは `zagumi.app`（ルート＝ブランドのトップ）と `schedule.` / `shift.` / `ticket.` のサブドメイン。`NEXT_PUBLIC_BRAND_DOMAIN=zagumi.app` を全プロジェクトに設定する。
+
+- **ZAGUMIチケット**: 指定席+自由席の混合販売、キャスト「扱い」管理とギャランティ連動、キャストによるゲスト予約、QRチェックイン
+- **ZAGUMIスケジュール**（無料・多主催者向け）: 小劇場の稽古・本番の予定の召集と出欠、セルフ公演(主催者未登録でも使える)、空き状況の ○×△ 共有、仮押さえ、キャスト公式サイト、シーン進捗、空き時間、代役募集、Google カレンダー／LINE 連携
+- **ZAGUMIシフト**（無料・多主催者向け）: イマーシブ公演(ウォークスルー型・1 人 1 組誘導型)のシフト組み。回×役割の表、回の一括生成、希望の受付、自動割り当て、確定の一斉通知、出演回数の集計。スケジュールと同じ `rh_` 基盤・座組を使い、公演の `management_mode` で分かれる
 
 - 要件定義: [docs/requirements.md](docs/requirements.md)(v1.1)
 - ドメインモデル・DB設計: [docs/domain-model.md](docs/domain-model.md)
+- 稽古・シフト管理 要件定義(質問事項つき): [docs/rehearsal-requirements.md](docs/rehearsal-requirements.md)(v0.2: 多主催者向け無料 SaaS 化)
+- 共通アカウント基盤(ZAGUMIアカウント)設計案: [docs/account-platform.md](docs/account-platform.md)
+- 稽古管理 運用開始手順書: [docs/GO-LIVE-REHEARSAL.md](docs/GO-LIVE-REHEARSAL.md)
 - デプロイ手順: [docs/DEPLOY.md](docs/DEPLOY.md)
 
 ## 技術スタック
@@ -16,6 +23,10 @@
 
 ## 主な画面
 
+`src/proxy.ts` が配信中のサービスに属さないパスを遮断する（API は 404、画面はトップへ転送）。`/login` `/auth/callback` `/terms` `/privacy` は両サービス共通。
+
+### ZAGUMIチケット（`NEXT_PUBLIC_APP` 未設定。`tk_`）
+
 | パス | 対象 | 内容 |
 |---|---|---|
 | `/` `/e/[eventId]` | 購入者 | 公演一覧・ステージ選択・購入(座席選択/扱い選択/決済) |
@@ -23,6 +34,21 @@
 | `/admin` | 主催 | 公演/座席/キャスト/扱いルール管理・売上集計・CSV |
 | `/cast` | キャスト | 自分の扱い売上・ギャラ見込み・ゲスト予約起票 |
 | `/reception` | 受付 | QR照合チェックイン・当日現金収受 |
+
+### ZAGUMIスケジュール（`NEXT_PUBLIC_APP=rehearsal`。無料・多主催者向け。`core_` 共通アカウント基盤 + `rh_`）
+
+| パス | 対象 | 内容 |
+|---|---|---|
+| `/` `/signup` `/login` `/onboarding` | 全員 | 独立したトップページ(サービス紹介)・登録(メール/Google/LINE)・初回設定 |
+| `/me` `/me/settings` | 本人 | 全組織横断の予定、出欠、代役応募、空き時間、通知設定、LINE/Google 連携、Web プッシュ、iCal、退会 |
+| `/orgs/new` `/join/[token]` | 主催者・招待された人 | 組織作成(招待制)・招待リンクの受諾 |
+| `/o/[slug]` 以下 | 組織 | プロダクション、シーン進捗、予定(稽古・本番。参加可否チェック)、出欠・実施記録、代役募集、空き時間マトリクス、メンバー・招待・参加者台帳 |
+| `/platform` | 運営 | 主催者コード発行、組織管理 |
+| `/manage` | 主催者 | 主催者モードのホーム(座組・公演・直近の出欠)。ヘッダーで出演者/主催者を切り替え |
+| `/me/availability` `/a/[token]` | 本人・主催者 | 空き状況の ○×△ テキスト(コピー/LINE で送る)と共有リンク |
+| `/me/site` `/[handle]` | 本人・公開 | キャスト公式サイト(出演履歴・近日の出演・写真・リンク) |
+| `/o/[slug]/p/[id]/import` `/handover/[token]` | 管理者・主催者 | 日程テキストの取り込み、セルフ公演の主催者への引き渡し |
+| `/api/ical/[token]` `/api/google/*` `/api/line/webhook` `/api/push/subscribe` `/api/cron/rehearsal-notify` | 連携 | iCal、Google Calendar API、LINE Messaging API、Web プッシュ、定時通知 |
 
 ## 開発
 

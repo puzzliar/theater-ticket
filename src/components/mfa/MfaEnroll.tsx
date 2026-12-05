@@ -59,7 +59,7 @@ export default function MfaEnroll({ onDone }: { onDone: () => void }) {
 
   return (
     <form onSubmit={confirm} className="space-y-4">
-      <ol className="list-decimal space-y-1 pl-5 text-sm text-neutral-300">
+      <ol className="list-decimal space-y-1 pl-5 text-sm text-fg-2">
         <li>スマートフォンに認証アプリ(Google Authenticator、Microsoft Authenticator など)を入れる</li>
         <li>アプリで下のQRコードを読み取る</li>
         <li>アプリに表示された6桁のコードを入力する</li>
@@ -67,17 +67,17 @@ export default function MfaEnroll({ onDone }: { onDone: () => void }) {
       {pending ? (
         <div className="space-y-2">
           {/* eslint-disable-next-line @next/next/no-img-element -- Supabase が返す SVG の data URI をそのまま表示する */}
-          <img src={pending.qrCode} alt="認証アプリ登録用のQRコード" width={180} height={180} className="rounded bg-white p-2" />
-          <details className="text-xs text-neutral-400">
+          <img src={pending.qrCode} alt="認証アプリ登録用のQRコード" width={180} height={180} className="rounded border border-line bg-white p-2" />
+          <details className="text-xs text-muted">
             <summary className="cursor-pointer">QRコードを読み取れない場合</summary>
             <p className="mt-1">アプリで「セットアップキーを入力」を選び、次のキーを入力してください。</p>
-            <code data-testid="mfa-secret" className="mt-1 block break-all rounded bg-neutral-800 p-2 text-neutral-200">
+            <code data-testid="mfa-secret" className="mt-1 block break-all rounded bg-surface-2 p-2 text-fg">
               {pending.secret}
             </code>
           </details>
         </div>
       ) : (
-        !error && <p className="text-sm text-neutral-400">準備中...</p>
+        !error && <p className="text-sm text-muted">準備中...</p>
       )}
       <input
         {...codeInputProps}
@@ -91,7 +91,7 @@ export default function MfaEnroll({ onDone }: { onDone: () => void }) {
         {busy ? "確認中..." : "登録する"}
       </button>
       {error && (
-        <p role="alert" className="text-sm text-red-400">
+        <p role="alert" className="text-sm text-red-600">
           {error}
         </p>
       )}

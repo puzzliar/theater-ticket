@@ -34,7 +34,7 @@ export default function MfaVerify({ onDone }: { onDone: () => void }) {
 
   return (
     <form onSubmit={verify} className="space-y-3">
-      <p className="text-sm text-neutral-300">
+      <p className="text-sm text-fg-2">
         認証アプリ(Google Authenticator など)に表示されている6桁のコードを入力してください。
       </p>
       <input
@@ -48,7 +48,7 @@ export default function MfaVerify({ onDone }: { onDone: () => void }) {
         {busy ? "確認中..." : "確認する"}
       </button>
       {error && (
-        <p role="alert" className="text-sm text-red-400">
+        <p role="alert" className="text-sm text-red-600">
           {error}
         </p>
       )}

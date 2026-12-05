@@ -66,7 +66,7 @@ const Turnstile = forwardRef<TurnstileHandle, Props>(function Turnstile({ siteKe
       ts.render(el, {
         sitekey: siteKey,
         action,
-        theme: "dark",
+        theme: "light",
         language: "ja",
         appearance: "interaction-only",
         "refresh-expired": "auto",
@@ -140,7 +140,7 @@ const Turnstile = forwardRef<TurnstileHandle, Props>(function Turnstile({ siteKe
       />
       <div ref={containerRef} data-testid="turnstile" />
       {interactive && (
-        <p className="mt-2 text-xs text-neutral-400">
+        <p className="mt-2 text-xs text-muted">
           お手数ですが、上のチェックボックスで確認を完了してから「決済へ進む」を押してください。
         </p>
       )}

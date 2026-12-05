@@ -12,7 +12,7 @@ export default async function AccountSecurityPage() {
   return (
     <div className="mx-auto max-w-sm space-y-6">
       <h1 className="text-xl font-bold">アカウント設定</h1>
-      <p className="text-sm text-neutral-400">{user.displayName} さん</p>
+      <p className="text-sm text-muted">{user.displayName} さん</p>
       <SecuritySettings enrolled={user.mfaEnrolled} required={MFA_REQUIRED_ROLES.includes(user.role)} />
     </div>
   );

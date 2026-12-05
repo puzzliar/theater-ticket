@@ -1,7 +1,7 @@
 export const inputCls =
-  "w-full rounded-md border border-neutral-700 bg-neutral-900 px-3 py-2 text-center text-lg tracking-[0.5em]";
+  "w-full rounded-md border border-line-strong bg-surface px-3 py-2 text-center text-lg tracking-[0.5em]";
 export const primaryBtnCls =
-  "w-full rounded-md bg-amber-500 px-4 py-2 font-semibold text-black hover:bg-amber-400 disabled:opacity-50";
+  "w-full rounded-lg bg-accent px-4 py-2 font-semibold text-accent-ink hover:bg-accent-hover disabled:opacity-50";
 
 // スマホで数字キーボード・ワンタイムコードの自動入力が効くようにする
 export const codeInputProps = {

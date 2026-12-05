@@ -1,26 +1,97 @@
 @import "tailwindcss";
 
+/* ===== ZAGUMI デザイントークン =====
+   国内の業務 SaaS(SmartHR・freee・note など)に倣った白基調。ページ背景は紙のような暖色寄りの薄いグレー、
+   カードは白、罫線は淡く、文字は墨。琥珀(accent)はボタンの面に使い、文字に使うときは濃い琥珀(accent-text)で
+   コントラストを確保する。OS のライト/ダーク設定には追従せず固定する。 */
+@theme {
+  --color-bg: #f7f6f3;
+  --color-surface: #ffffff;
+  --color-surface-2: #f3f2ee;
+  --color-surface-3: #e9e7e1;
+  --color-line: #e6e4de;
+  --color-line-strong: #cfccc4;
+  --color-fg: #23221f;
+  --color-fg-2: #4a4845;
+  --color-muted: #6f6c66;
+  --color-dim: #9c9890;
+  --color-accent: #f5a524;
+  --color-accent-hover: #e9981a;
+  --color-accent-text: #a35f00;
+  --color-accent-soft: #fff1d6;
+  --color-accent-ink: #1a1200;
+  --font-sans: "Inter", "Noto Sans JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --shadow-card: 0 1px 2px 0 rgb(35 34 31 / 0.05), 0 0 0 1px rgb(35 34 31 / 0.02);
+  --shadow-pop: 0 8px 24px -8px rgb(232 147 12 / 0.45);
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--color-bg);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-bg);
+  color: var(--color-fg);
+  font-family: var(--font-sans);
+  font-feature-settings: "palt" 1, "cv11" 1, "ss01" 1;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3 {
+  letter-spacing: -0.01em;
+}
+
+::selection {
+  background: color-mix(in oklab, var(--color-accent) 30%, white);
+}
+
+/* コントロールの共通挙動: フォーカスリング、ホバーのトランジション */
+a, button, input, select, textarea, summary {
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease, box-shadow 120ms ease, opacity 120ms ease;
+}
+:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--color-accent) 70%, transparent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+input::placeholder, textarea::placeholder {
+  color: var(--color-dim);
+}
+input[type="date"], input[type="time"], input[type="datetime-local"] {
+  color-scheme: light;
+}
+summary {
+  list-style: none;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+details > summary::before {
+  content: "›";
+  display: inline-block;
+  width: 1em;
+  color: var(--color-dim);
+  transition: transform 120ms ease;
+}
+details[open] > summary::before {
+  transform: rotate(90deg);
+}
+
+/* 細いスクロールバー */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line-strong) transparent;
+}
+
+/* 表: 行の罫線を淡く、ヘッダーを小さく */
+thead {
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+  text-transform: none;
 }

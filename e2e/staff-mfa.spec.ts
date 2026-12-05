@@ -21,7 +21,7 @@ async function passwordLogin(page: Page, email: string) {
   await page.goto("/login");
   await page.getByPlaceholder("メールアドレス").fill(email);
   await page.getByPlaceholder("パスワード").fill(STAFF_PASSWORD);
-  await page.getByRole("button", { name: "ログイン" }).click();
+  await page.getByRole("button", { name: "メールでログイン" }).click();
 }
 
 // 登録画面(QRコード)からセットアップキーを読み、認証アプリと同じ計算でコードを出して登録する
@@ -54,6 +54,11 @@ test.describe("関係者ログインの2段階認証", () => {
     await expect(page.getByRole("heading", { name: "2段階認証の設定(初回のみ)" })).toBeVisible();
     const csv = await page.request.get(`/admin/e/${EVENT_ID}/export`);
     expect(csv.status()).toBe(403);
+    // Google ログインのコールバック後と同じ経路(/portal)でも「権限がありません」ではなく2段階目へ戻す
+    await page.goto("/portal");
+    await expect(page).toHaveURL(/\/login$/);
+    await expect(page.getByText("チケット管理の権限がありません")).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "2段階認証の設定(初回のみ)" })).toBeVisible();
 
     // 間違ったコードでは登録できない
     await page.getByText("QRコードを読み取れない場合").click();
