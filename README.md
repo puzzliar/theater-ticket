@@ -32,3 +32,17 @@ npm run dev
 ```
 
 DBスキーマは Supabase のマイグレーション(`ticket_system_initial_schema` ほか)として適用済み。
+
+## Note(note.puzzliar.jp)への書き込み
+
+`scripts/note.mjs` で社内 Note のページを Markdown で作成・追記・置換・閲覧できる。
+トークンは `NOTE_API_TOKEN`(Note の 設定 → API トークン で発行)。Claude Code クラウド環境ではプロキシが注入するため不要。
+
+```bash
+npm run note -- tree                                   # ページ一覧(ID・親ID・種別・セクション・タイトル)
+npm run note -- search 要件定義                         # 検索
+npm run note -- read <ページID>                         # Markdown で読む
+npm run note -- create docs/requirements.md --parent <親ページID>   # 作成(先頭の # 見出しがタイトル)
+npm run note -- append <ページID> notes.md              # 末尾に追記(- で標準入力)
+npm run note -- replace <ページID> docs/requirements.md # 本文を置き換え
+```
