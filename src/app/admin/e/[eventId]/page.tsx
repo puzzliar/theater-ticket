@@ -73,6 +73,13 @@ export default async function AdminEventPage({ params }: { params: Promise<{ eve
           <h1 className="text-2xl font-bold">{event.name}</h1>
           <p className="text-sm text-neutral-400">{event.venue_name}</p>
         </div>
+        <div className="flex items-center gap-2">
+        <Link
+          href={`/admin/e/${eventId}/budget`}
+          className="rounded-md border border-neutral-700 px-4 py-2 text-sm hover:border-neutral-500"
+        >
+          予算・収支
+        </Link>
         <form action={togglePublish.bind(null, eventId, !event.is_published)}>
           <button
             className={`rounded-md px-4 py-2 text-sm font-semibold ${event.is_published ? "bg-neutral-700 text-neutral-200" : "bg-emerald-500 text-black hover:bg-emerald-400"}`}
@@ -80,6 +87,7 @@ export default async function AdminEventPage({ params }: { params: Promise<{ eve
             {event.is_published ? "非公開にする" : "公開する"}
           </button>
         </form>
+        </div>
       </div>
 
       {/* 売上サマリ */}
