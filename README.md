@@ -5,6 +5,7 @@
 - 要件定義: [docs/requirements.md](docs/requirements.md)(v1.1)
 - ドメインモデル・DB設計: [docs/domain-model.md](docs/domain-model.md)
 - デプロイ手順: [docs/DEPLOY.md](docs/DEPLOY.md)
+- 予算・収支管理 / 経費精算: [docs/budget.md](docs/budget.md)
 
 ## 技術スタック
 
@@ -22,6 +23,9 @@
 | `/admin` | 主催 | 公演/座席/キャスト/扱いルール管理・売上集計・CSV |
 | `/cast` | キャスト | 自分の扱い売上・ギャラ見込み・ゲスト予約起票 |
 | `/reception` | 受付 | QR照合チェックイン・当日現金収受 |
+| `/admin/e/[eventId]/budget` | 主催 | 予算・実績・収支予測(チケット売上/ギャラ自動連動)・CSV |
+| `/admin/expenses` | 主催 | 経費申請の承認/却下・精算 |
+| `/expenses` | キャスト・スタッフ | 立替経費の申請(領収書添付は任意) |
 
 ## 開発
 

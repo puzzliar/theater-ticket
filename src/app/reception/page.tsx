@@ -19,7 +19,12 @@ export default async function ReceptionHome() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold">受付</h1>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h1 className="text-2xl font-bold">受付</h1>
+        <Link href="/expenses" className="rounded-md border border-neutral-700 px-3 py-1.5 text-sm hover:border-neutral-500">
+          立替経費を申請する
+        </Link>
+      </div>
       <p className="text-sm text-neutral-400">チェックインを行うステージを選択してください。</p>
       <div className="grid gap-3">
         {(stages ?? []).map((s) => (

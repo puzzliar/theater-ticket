@@ -11,17 +11,38 @@ export default async function AdminHome() {
   if (!user || user.role !== "admin") redirect("/login");
 
   const admin = supabaseAdmin();
-  const [{ data: events }, { data: casts }] = await Promise.all([
+  const [{ data: events }, { data: casts }, { count: pendingClaims }] = await Promise.all([
     admin.from("tk_events").select("id, name, venue_name, is_published, created_at").order("created_at", { ascending: false }),
     admin.from("tk_casts").select("id, name, event_id, user_id"),
+    admin.from("tk_expense_claims").select("id", { count: "exact", head: true }).eq("status", "pending"),
   ]);
 
   return (
     <div className="space-y-8">
       <h1 className="text-2xl font-bold">主催ダッシュボード</h1>
 
+      <section className="grid gap-3 sm:grid-cols-2">
+        <Link
+          href="/admin/expenses"
+          className="rounded-lg border border-neutral-800 bg-neutral-900 p-4 hover:border-neutral-600"
+        >
+          <p className="font-medium">経費精算の承認</p>
+          <p className="text-sm text-neutral-400">
+            {pendingClaims ? <span className="text-yellow-400">承認待ち {pendingClaims}件</span> : "承認待ちはありません"}
+          </p>
+        </Link>
+        <Link
+          href="/expenses"
+          className="rounded-lg border border-neutral-800 bg-neutral-900 p-4 hover:border-neutral-600"
+        >
+          <p className="font-medium">自分の経費を申請</p>
+          <p className="text-sm text-neutral-400">主催自身の立替経費もここから記録できます</p>
+        </Link>
+      </section>
+
       <section className="space-y-3">
         <h2 className="text-lg font-semibold">公演</h2>
+        <p className="text-xs text-neutral-500">各公演の画面から「予算・収支」を管理できます。</p>
         <div className="grid gap-3">
           {(events ?? []).map((e) => (
             <Link
@@ -56,7 +77,7 @@ export default async function AdminHome() {
             <input name="display_name" placeholder="表示名" className="rounded-md border border-neutral-700 bg-neutral-800 px-3 py-2" />
             <select name="role" className="rounded-md border border-neutral-700 bg-neutral-800 px-3 py-2">
               <option value="cast">キャスト</option>
-              <option value="staff">受付スタッフ</option>
+              <option value="staff">スタッフ(受付・制作・技術など)</option>
               <option value="admin">管理者</option>
             </select>
             <select name="cast_id" className="rounded-md border border-neutral-700 bg-neutral-800 px-3 py-2 sm:col-span-2">

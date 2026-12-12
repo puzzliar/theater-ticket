@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getAppUser } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -39,7 +40,12 @@ export default async function CastPage() {
   return (
     <div className="space-y-10">
       <h1 className="text-2xl font-bold">キャストダッシュボード</h1>
-      <p className="text-sm text-neutral-400">{user.displayName} さん</p>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm text-neutral-400">{user.displayName} さん</p>
+        <Link href="/expenses" className="rounded-md border border-neutral-700 px-3 py-1.5 text-sm hover:border-neutral-500">
+          立替経費を申請する
+        </Link>
+      </div>
       {sections.length === 0 && (
         <p className="text-neutral-400">出演公演がまだ登録されていません。主催者にお問い合わせください。</p>
       )}
