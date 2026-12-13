@@ -28,12 +28,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <main className={IS_REHEARSAL || IS_BRAND ? "" : "mx-auto max-w-4xl px-4 py-8"}>{children}</main>
         <footer className="mx-auto max-w-7xl space-x-4 px-4 py-10 text-center text-xs text-dim">
           <span>© PUZZLIAR</span>
-          {(IS_REHEARSAL || IS_BRAND) && (
-            <>
-              <Link href="/terms" className="hover:text-fg">利用規約</Link>
-              <Link href="/privacy" className="hover:text-fg">プライバシーポリシー</Link>
-            </>
-          )}
+          {(IS_REHEARSAL || IS_BRAND) && <Link href="/terms" className="hover:text-fg">利用規約</Link>}
+          <Link href="/privacy" className="hover:text-fg">プライバシーポリシー</Link>
         </footer>
       </body>
     </html>
@@ -48,7 +44,7 @@ function BrandTopBar() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/brand/zagumi-logo.svg" alt="ZAGUMI" className="h-9 w-auto" />
         </Link>
-        <nav className="text-sm text-muted"><a href="#services" className="hover:text-fg">サービス</a></nav>
+        <nav className="text-sm text-muted"><Link href="/#services" className="hover:text-fg">サービス</Link></nav>
       </div>
     </header>
   );

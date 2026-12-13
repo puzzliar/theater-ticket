@@ -106,4 +106,4 @@ export function isAdminRole(role: OrgRole | null | undefined): boolean {
 
 // 規約・プライバシーポリシーの版。改定時に上げると再同意を求める
 export const TERMS_VERSION = "2026-09-13";
-export const PRIVACY_VERSION = "2026-09-13";
+export const PRIVACY_VERSION = "2026-12-13";
