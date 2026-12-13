@@ -1,12 +1,12 @@
 "use client";
 
-import { APP_NAME } from "@/lib/app";
+import { APP_NAME, IS_SHIFT } from "@/lib/app";
 
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { supabaseBrowser } from "@/lib/supabase/client";
-import { GOOGLE_LOGIN_ERROR, startGoogleLogin } from "@/lib/google-login";
+import { GOOGLE_LOGIN_DISABLED_TEXT, isGoogleLoginEnabled } from "@/lib/supabase/google-login";
 
 export default function SignupForm() {
   const router = useRouter();
@@ -46,14 +46,22 @@ export default function SignupForm() {
     setBusy(false);
   }
 
-  // Google で登録した場合、表示名と規約同意は直後のオンボーディング(/onboarding)で受け取る
+  // 規約・プライバシーへの同意は、Google 経由でもコールバック後のオンボーディングで必須にしている
   async function google() {
     setBusy(true);
-    setError(null);
     setGoogleError(null);
-    const r = await startGoogleLogin(next);
-    if (!r.ok) {
-      setGoogleError(GOOGLE_LOGIN_ERROR[r.reason]);
+    if ((await isGoogleLoginEnabled()) === false) {
+      setGoogleError(GOOGLE_LOGIN_DISABLED_TEXT);
+      setBusy(false);
+      return;
+    }
+    const { error } = await supabaseBrowser().auth.signInWithOAuth({
+      provider: "google",
+      // 複数の Google アカウントを使い分ける人が多いため、毎回アカウントを選べるようにする
+      options: { redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`, queryParams: { prompt: "select_account" } },
+    });
+    if (error) {
+      setGoogleError("Google での登録を開始できませんでした。時間をおいて再度お試しください。");
       setBusy(false);
     }
   }
@@ -74,8 +82,14 @@ export default function SignupForm() {
         <h1 className="text-xl font-bold">新規登録</h1>
         <p className="mt-1 text-sm text-muted">{APP_NAME}は無料で使えます。1 つの ZAGUMIアカウントで複数の座組(劇団)に参加できます。</p>
       </div>
-      <button onClick={google} disabled={busy} className="w-full rounded-lg border border-line-strong bg-white px-4 py-2.5 font-semibold text-fg hover:bg-surface-2 disabled:opacity-50">Google で登録</button>
-      {googleError && <p role="alert" className="text-sm text-red-600">{googleError}</p>}
+      <div className="space-y-2">
+        <button onClick={google} disabled={busy} className="w-full rounded-lg border border-line-strong bg-white px-4 py-2.5 font-semibold text-fg hover:bg-surface-2 disabled:opacity-50">Google で登録</button>
+        <div className="rounded-lg bg-surface-2 px-3 py-2.5 text-xs leading-relaxed text-fg-2">
+          <p><span className="font-semibold text-fg">Google での登録がおすすめです。</span>同じ Google アカウントで Google カレンダーと連携でき、{IS_SHIFT ? "決まったシフト" : "稽古や本番の予定"}が自分のカレンダーに自動で入ります。</p>
+          <p className="mt-1 text-muted">メールアドレスで登録した場合も、あとから「設定」で Google カレンダーとの連携や Google ログインの追加ができます。</p>
+        </div>
+        {googleError && <p className="text-sm text-red-600">{googleError}</p>}
+      </div>
       {process.env.NEXT_PUBLIC_LINE_LOGIN_ENABLED === "true" && (
         <a href={`/auth/line?next=${encodeURIComponent(next)}`} className="block w-full rounded-lg bg-[#06C755] px-4 py-2.5 text-center font-semibold text-white hover:opacity-90">LINE で登録</a>
       )}

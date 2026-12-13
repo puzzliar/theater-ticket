@@ -189,60 +189,18 @@ Windows で `openssl` が無い場合は PowerShell で:
 
 ここが未登録だと、Google ログインやメール確認リンクの後に `/login?error=auth` へ戻される。Supabase の Auth 設定は 1 プロジェクトに 1 つなので、両サービスのドメインをここにまとめて登録する。
 
-### B-2. Google ログインを有効にする（新しいプロジェクト `zagumi` では未設定）
+### B-2. Google ログインを有効にする
 
-2026-12-13 に Supabase を ZAGUMI 専用のプロジェクト `zagumi` に移したとき、Google ログインの設定は引き継がれていない。このままだと「Google で登録」「Google でログイン」を押しても登録できない（Supabase の Auth ログに `provider is not enabled` と記録される。アプリは「Google でのログインは現在準備中です」と表示する）。
+2026-12-13 に Supabase を新プロジェクト `zagumi` に移したため、旧プロジェクトの Google ログイン設定は引き継がれていない（同日の Auth ログで `provider is not enabled` を確認）。次の手順で設定する。
 
-Google 側の OAuth クライアントは、ほかのアプリと共用せず ZAGUMI 専用に作る。ZAGUMIスケジュール・ZAGUMIシフト・ZAGUMIチケットはどれも同じ ZAGUMIアカウント（同じ Supabase）なので、クライアントは 1 つでよい。手順 F のカレンダー連携も同じプロジェクトとクライアントを使う。
+1. 先に F-1〜F-3 で ZAGUMI 専用の Google Cloud プロジェクトと OAuth クライアント `zagumi-web` を作る（カレンダー連携と共通のクライアント）。F-3 の 4 で、承認済みのリダイレクト URI に `https://whpbuqtnynhxejpbplpe.supabase.co/auth/v1/callback` を必ず入れる
+2. https://supabase.com/dashboard/project/whpbuqtnynhxejpbplpe/auth/providers を開く
+3. 一覧の **Google** をクリックして展開し、**Enable Sign in with Google** を ON にする
+4. **Client ID (for OAuth)** と **Client Secret (for OAuth)** に、1 のクライアントの値を貼り付けて **Save**
+5. 同じ画面に表示される **Callback URL (for OAuth)** が `https://whpbuqtnynhxejpbplpe.supabase.co/auth/v1/callback` であることを確認する
+6. 確認: シークレットウィンドウで `https://schedule.zagumi.app/signup` → **Google で登録** を押し、Google のアカウント選択画面が出れば成功。OAuth 同意画面が「テスト」のあいだは、F-2 の 4 でテストユーザーに入れた Google アカウントだけが登録できる
 
-**B-2-1. Supabase のコールバック URL を控える**
-
-1. https://supabase.com/dashboard/project/whpbuqtnynhxejpbplpe/auth/providers を開く（左メニュー **Authentication** → **Sign In / Providers**）
-2. 一覧の **Google** をクリックして右側のパネルを開く
-3. パネル下部の **Callback URL (for OAuth)** の右にあるコピーボタンを押す。値は `https://whpbuqtnynhxejpbplpe.supabase.co/auth/v1/callback`。このタブは開いたままにする
-
-**B-2-2. Google Cloud に ZAGUMI 専用のプロジェクトを作る**
-
-1. 別のタブで https://console.cloud.google.com/projectcreate を開き、PUZZLIAR の Google アカウントでログイン
-2. **プロジェクト名** に `zagumi` と入れ、**作成** を押す
-3. 画面上部のプロジェクト名のプルダウンが `zagumi` になっていることを確認する（違えばクリックして `zagumi` を選ぶ）
-
-**B-2-3. OAuth 同意画面（Google Auth Platform）**
-
-1. https://console.cloud.google.com/auth/overview を開き、**開始** を押す
-2. **アプリ情報**: アプリ名 `ZAGUMI`、ユーザー サポートメール `support@puzzliar.jp` → **次へ**
-3. **対象**: **外部** → **次へ**
-4. **連絡先情報**: `support@puzzliar.jp` → **次へ**
-5. **Google API サービス: ユーザーデータに関するポリシー** に同意するチェック → **続行** → **作成**
-6. 左メニュー **ブランディング** を開き、次を入れて **保存**
-   - アプリのホームページ: `https://zagumi.app/`
-   - アプリのプライバシー ポリシーのリンク: `https://zagumi.app/privacy`
-   - アプリの利用規約のリンク: `https://zagumi.app/terms`
-   - 承認済みドメイン: **ドメインを追加** → `zagumi.app`、もう一度 **ドメインを追加** → `supabase.co`
-7. 公開ステータスは **テスト** のままでよい。ログインに使う基本の項目（名前・メールアドレス・プロフィール）だけなら、テストユーザーに入っていない人もログインできる。テストユーザーの制限（100 人）と審査が必要になるのは、手順 F のカレンダー連携の権限だけ
-
-**B-2-4. OAuth クライアントを作る**
-
-1. 左メニュー **クライアント** → **クライアントを作成**
-2. **アプリケーションの種類**: **ウェブ アプリケーション**、**名前**: `zagumi-web`
-3. **承認済みの JavaScript 生成元** は空のままでよい
-4. **承認済みのリダイレクト URI** の **URI を追加** を押し、B-2-1 でコピーした `https://whpbuqtnynhxejpbplpe.supabase.co/auth/v1/callback` を貼る
-5. **作成** を押す。ダイアログの **クライアント ID** と **クライアント シークレット** をコピーする（シークレットはこの画面を閉じると再表示できないことがある。閉じた場合は **クライアント** 一覧の `zagumi-web` を開き、**Add secret** で作り直す）
-
-**B-2-5. Supabase に登録する**
-
-1. B-2-1 で開いたままの Supabase のタブに戻る（Google のパネル）
-2. **Enable Sign in with Google** を **ON**
-3. **Client IDs** にクライアント ID、**Client Secret (for OAuth)** にクライアント シークレットを貼る
-4. **Skip nonce checks** と **Allow users without an email** は OFF のまま
-5. **Save** を押す
-
-**B-2-6. 確認**
-
-1. シークレットタブで `https://shift.zagumi.app/signup` を開き、**Google で登録** を押す
-2. Google のアカウント選択画面が出て、選ぶと `/onboarding`（はじめに）の画面に戻れば成功
-3. 「Google でのログインは現在準備中です」と出る場合は、B-2-5 の **Save** が押されていない。Google の画面で `redirect_uri_mismatch` と出る場合は、B-2-4 のリダイレクト URI が B-2-1 の値と違う
-4. 同意画面に「ZAGUMI」ではなく `whpbuqtnynhxejpbplpe.supabase.co` と表示されるのは、ブランドの確認（Google の審査）が済むまでの仕様。手順 F-5 の審査で解消する
+Google が OFF のあいだは、登録・ログイン画面のボタンを押すと「現在 Google での登録・ログインを準備中です」と表示される（Supabase の公開設定 API で事前に確かめている。`src/lib/supabase/google-login.ts`）。
 
 ### B-2b. Google アカウントの追加（Manual linking）を有効にする
 
@@ -335,7 +293,7 @@ B-5 まで終えたら、`https://schedule.zagumi.app/signup` で自分の別メ
 2. 修正内容を反映する: GitHub で https://github.com/puzzliar/theater-ticket/blob/main/src/app/privacy/page.tsx を開き、右上の鉛筆アイコン **Edit this file** → 文面を修正 → 右上 **Commit changes…** → **Commit changes**（main に直接コミットすると Vercel が自動デプロイする）。規約も同様
 3. 運営者情報を追記する: プライバシーポリシー 7 項「お問い合わせ」に運営者名・所在地（市区町村まででよい）・問い合わせ先メールを書く
 4. 版番号を更新する: `src/lib/core/types.ts` の `TERMS_VERSION` と `PRIVACY_VERSION` を確定日（例: `"2026-10-01"`）に変更してコミット
-5. F-2 の Google 同意画面には `https://schedule.zagumi.app/privacy` を登録する
+5. F-2 の Google 同意画面には `https://zagumi.app/privacy` を登録する
 
 ---
 
@@ -368,58 +326,66 @@ abc...（長い文字列）
 
 ---
 
-## F. Google カレンダー連携（Google Cloud）
+## F. Google ログインとカレンダー連携（Google Cloud）
 
-### F-1. プロジェクトを開き Calendar API を有効化
+ZAGUMI 専用の Google Cloud プロジェクトと OAuth クライアントを 1 つ作り、Supabase の Google ログイン（スケジュール・シフト・チケット共通）と Google カレンダー連携（スケジュール・シフト）の両方に使う。ほかのアプリ（貸切予約、オンライン人狼など）のプロジェクトとは共用しない（2026-12-13 にユーザーが決定）。
+
+### F-1. 専用プロジェクトを作り Calendar API を有効化
 
 1. https://console.cloud.google.com/ を開き、PUZZLIAR の Google アカウントでログイン
-2. 画面上部のプロジェクト名（プルダウン）をクリック → B-2-2 で作った `zagumi` を選ぶ
-3. https://console.cloud.google.com/apis/library/calendar-json.googleapis.com を開く（上のプロジェクトが選ばれていることを確認）
-4. 青い **有効にする** を押す。「API が有効です」になれば完了
+2. 画面上部のプロジェクト名（プルダウン）をクリック → 右上の **新しいプロジェクト**
+3. プロジェクト名に `zagumi` と入力（場所は「組織なし」のままでよい）→ **作成**
+4. 作成の通知が出たら、上部のプルダウンで `zagumi` が選ばれていることを確認（選ばれていなければ一覧から `zagumi` をクリック）
+5. https://console.cloud.google.com/apis/library/calendar-json.googleapis.com を開き、青い **有効にする** を押す。「API が有効です」になれば完了
 
 ### F-2. OAuth 同意画面（Google Auth Platform）
 
-1. https://console.cloud.google.com/auth/overview を開く。B-2-3 を済ませていれば 3 へ進む。まだなら **開始** を押してウィザードに従う
-   - アプリ情報: アプリ名 `ZAGUMI`、ユーザーサポートメール `support@puzzliar.jp` → **次へ**
+1. https://console.cloud.google.com/auth/overview を開き（上部が `zagumi` のまま）、**開始** を押してウィザードに従う
+   - アプリ情報: アプリ名 `ZAGUMI`、ユーザーサポートメール（プルダウンから PUZZLIAR のアドレスを選ぶ）→ **次へ**
    - 対象: **外部** → **次へ**
-   - 連絡先情報: `support@puzzliar.jp` → **次へ**
-   - 同意にチェック → **作成**
+   - 連絡先情報: PUZZLIAR のアドレス → **次へ**
+   - 「Google API サービス: ユーザーデータに関するポリシー」に同意のチェック → **続行** → **作成**
 2. 左メニュー **ブランディング** を開き、次を入力して **保存**:
 
 | 項目 | 値 |
 |---|---|
-| アプリ名 | ZAGUMI |
-| ユーザーサポートメール | support@puzzliar.jp |
-| アプリのロゴ | 任意（設定すると審査対象が増えるので β では空でよい） |
+| アプリ名 | ZAGUMI（ログイン画面に「ZAGUMI に移動」と出る。スケジュール・シフト・チケット共通のため、サービス名ではなくブランド名にする） |
+| ユーザーサポートメール | PUZZLIAR のアドレス |
+| アプリのロゴ | 空のまま（設定すると審査対象が増える） |
 | アプリのホームページ | `https://zagumi.app/` |
 | アプリのプライバシーポリシー | `https://zagumi.app/privacy` |
 | アプリの利用規約 | `https://zagumi.app/terms` |
-| 承認済みドメイン | `zagumi.app` と `supabase.co`（**ドメインを追加** を押して 1 つずつ入力） |
+| 承認済みドメイン | `zagumi.app` と `whpbuqtnynhxejpbplpe.supabase.co`（**ドメインを追加** を 2 回押して 1 つずつ入力。後者は Supabase の Google ログインの戻り先） |
 
 3. 左メニュー **データアクセス** → **スコープを追加または削除** → 右側のパネルで:
-   - 検索欄に `calendar` と入れ、`.../auth/calendar.events`（Google Calendar API）と `.../auth/calendar.freebusy` にチェック
-   - `openid` と `.../auth/userinfo.email` にもチェック
+   - `openid`、`.../auth/userinfo.email`、`.../auth/userinfo.profile` にチェック（Google ログイン用）
+   - 検索欄に `calendar` と入れ、`.../auth/calendar.events` と `.../auth/calendar.freebusy` にチェック（カレンダー連携用）
    - パネル下部 **更新** → 画面下部 **保存**
 4. 左メニュー **対象** を開く:
    - 公開ステータスが **テスト** であることを確認（審査完了まではこのまま）
-   - **テストユーザー** の **Add users** を押し、β 参加者の Google アカウント（Gmail アドレス）を 1 行 1 件で入力 → **保存**（最大 100 名）
+   - **テストユーザー** の **Add users** を押し、自分と β 参加者の Google アカウント（Gmail アドレス）を 1 行 1 件で入力 → **保存**（最大 100 名）。**テストのあいだは、ここに入れたアカウントしか Google で登録・ログインできない**
 
-### F-3. OAuth クライアントにカレンダー連携の戻り先を足す
+### F-3. OAuth クライアントを作る
 
-B-2-4 で作った `zagumi-web` をそのまま使う（新しいクライアントは作らない）。
-
-1. 左メニュー **クライアント**（または https://console.cloud.google.com/auth/clients）→ `zagumi-web` をクリック
-2. **承認済みのリダイレクト URI** の **URI を追加** で次の 2 つを足す（B-2-4 の Supabase の URI は消さない）
-   - `https://schedule.zagumi.app/api/google/callback`
-   - `https://shift.zagumi.app/api/google/callback`
-3. **保存** を押す
-4. Vercel（A-3）の `zagumi-schedule` と `zagumi-shift` に `GOOGLE_CLIENT_ID`（B-2-4 のクライアント ID）と `GOOGLE_CLIENT_SECRET`（同シークレット）を登録し、A-6 の手順で Redeploy。`GOOGLE_TOKEN_KEY` は Claude が登録済み
+1. 左メニュー **クライアント**（または https://console.cloud.google.com/auth/clients）→ **クライアントを作成**
+2. アプリケーションの種類: **ウェブ アプリケーション**、名前: `zagumi-web`
+3. **承認済みの JavaScript 生成元** → **URI を追加** を押し、次を 1 つずつ追加:
+   - `https://schedule.zagumi.app`
+   - `https://shift.zagumi.app`
+   - `https://ticket.zagumi.app`
+4. **承認済みのリダイレクト URI** → **URI を追加** で次を 1 つずつ追加:
+   - `https://whpbuqtnynhxejpbplpe.supabase.co/auth/v1/callback`（Google ログイン）
+   - `https://schedule.zagumi.app/api/google/callback`（スケジュールのカレンダー連携）
+   - `https://shift.zagumi.app/api/google/callback`（シフトのカレンダー連携）
+5. **作成** → ダイアログに **クライアント ID** と **クライアント シークレット** が表示される。両方コピー（シークレットは後から **クライアント** 一覧の `zagumi-web` をクリックしても確認できる）
+6. Supabase の Google ログインに登録する（B-2 の 3〜4）
+7. Vercel の `zagumi-schedule` と `zagumi-shift` の 2 プロジェクトに `GOOGLE_CLIENT_ID` と `GOOGLE_CLIENT_SECRET` を登録し、Redeploy する（A-3・A-6 の手順。`GOOGLE_TOKEN_KEY` は Claude が登録済み）。`theater-ticket`（チケット）はカレンダー連携を使わないので不要
 
 ### F-4. 動作確認
 
 1. F-2 でテストユーザーに入れた Google アカウントで `https://schedule.zagumi.app/login` → **Google でログイン**
 2. `https://schedule.zagumi.app/me/settings` → 「Google カレンダー」欄の **Google カレンダーと連携する**
-3. Google の画面で「このアプリは Google で確認されていません」と出たら **詳細** → **ZAGUMI（安全ではないページ）に移動** を押す（テスト状態では必ず出る）
+3. Google の画面で「このアプリは Google で確認されていません」と出たら **詳細** → **ZAGUMIスケジュール（安全ではないページ）に移動** を押す（テスト状態では必ず出る）
 4. 「カレンダーの予定の表示、編集…」にチェックが入った状態で **続行**
 5. `/me/settings` に戻り「Google カレンダーと連携しました」と表示される
 6. H-3 で予定に召集されると Google カレンダーに即時に予定が入り、`/me` の空き時間一覧に「Googleカレンダーの予定」が「不可」として入る
@@ -428,15 +394,36 @@ B-2-4 で作った `zagumi-web` をそのまま使う（新しいクライアン
 
 ### F-5. 審査を申請する（一般公開前）
 
-1. F-2 の **ブランディング** がすべて埋まっていること、D の規約・ポリシーが本番 URL で公開されていることを確認
-2. ドメイン所有権の確認: https://search.google.com/search-console を開き、**プロパティを追加** → **ドメイン** に `zagumi.app` → 表示された TXT レコードを Vercel の DNS Records に追加 → **確認**
-3. デモ動画を撮る（画面録画で 2〜3 分、YouTube に **限定公開** でアップロード）。内容: ログイン → `/me/settings` の連携ボタン → Google の同意画面（要求スコープが見える）→ 主催者が稽古枠を作成 → 本人の Google カレンダーに予定が入る → 「今すぐ取り込む」で空き時間が更新される → 「連携を解除」で予定が消える
-4. https://console.cloud.google.com/auth/verification（左メニュー **確認センター**）→ **確認を準備** または **確認のために送信** を押し、フォームに次を記入:
-   - アプリの説明、スコープごとの利用理由（例: `calendar.events`: 稽古の召集をユーザー自身のカレンダーに登録・更新・削除するため。`calendar.freebusy`: 予定ありの時間帯を空き時間判定に使うため。内容は取得しない）
-   - デモ動画の URL
-   - 「Google API サービスのユーザーデータに関するポリシー（限定的使用の要件を含む）に準拠」への同意
-5. **送信**。Google からメールで質問が来たら返信する（通常 2〜6 週間）
-6. 承認後、**対象** 画面で **本番環境に公開** を押す。以後テストユーザー制限と 7 日失効が無くなる
+申請するのは「ブランドの確認」（同意画面にアプリ名 ZAGUMI を出すため）と「機密性の高いスコープの確認」（`calendar.events`・`calendar.freebusy`）の 2 つ。確認センターから一緒に送る。2026-12-13 時点で Web 検索から確かめた要件で、Google の公式ページは Claude の環境から直接開けなかった。送信前に確認センターの画面の案内を優先する。
+
+**事前に知っておくこと**
+- ブランドの確認が済むまで、Google の画面には「ZAGUMI」ではなく `whpbuqtnynhxejpbplpe.supabase.co` が表示される（Supabase の戻り先がこのドメインのため）
+- 承認済みドメインには、自分が所有を証明できるドメインだけを残す。`supabase.co` が入っていると、アプリ名がトップページと一致しないなどの理由で却下された例がある。リダイレクト URI（F-3 の 4）には残したままでよい
+- 却下が続く場合の代わりの方法は、Supabase のカスタムドメイン（例: `auth.zagumi.app`。有料のアドオン。料金は Supabase の公式サイトで確認する）で戻り先を自分のドメインにすること
+
+**手順**
+1. ドメインの所有権を確認する: https://search.google.com/search-console を、Google Cloud のプロジェクト `zagumi` のオーナーと同じ Google アカウントで開く → 左上のプロパティ選択 → **プロパティを追加** → 左の **ドメイン** に `zagumi.app` → **続行** → 表示された TXT レコード（`google-site-verification=...`）をコピー
+2. Vercel → チームの **Domains** → `zagumi.app` → **DNS Records** に、Type `TXT`、Name は空欄（@）、Value に 1 でコピーした値を入れて **Add**。Search Console に戻り **確認**（反映に数分〜数時間かかることがある）
+3. https://console.cloud.google.com/auth/branding（プロジェクト `zagumi`）で次を確かめて **保存**
+   - アプリ名 `ZAGUMI`、ホームページ `https://zagumi.app/`、プライバシーポリシー `https://zagumi.app/privacy`、利用規約 `https://zagumi.app/terms`
+   - 承認済みドメインが `zagumi.app` だけになっていること（`whpbuqtnynhxejpbplpe.supabase.co` があれば、欄の文字を消してから右のごみ箱を押す）
+4. 外部から確かめる: シークレットウィンドウで `https://zagumi.app/` を開き、ログインなしで「ZAGUMI」の名前とサービスの説明、フッターのプライバシーポリシーへのリンクが見えること。`https://zagumi.app/privacy` の 5 項「Google ユーザーデータの取り扱い」に限定的使用の記載があること
+5. デモ動画を撮る（2〜3 分。画面録画）。英語の説明字幕かナレーションを付けると審査で伝わりやすい
+   - アドレスバーに `schedule.zagumi.app` が見える状態で「Google でログイン」→ Google の画面 → ログイン
+   - `/me/settings` →「Google カレンダーと連携する」→ Google の同意画面（アプリ名とスコープが読める状態）→ 許可
+   - 主催者として稽古の予定を作る → 召集された本人の Google カレンダーに予定が入る（`calendar.events` の用途）
+   - `/me` で「今すぐ取り込む」→ Google カレンダーの予定ありの時間が「不可」として入る（`calendar.freebusy` の用途）
+   - 「連携を解除」→ カレンダーから予定が消える
+6. 動画を YouTube Studio にアップロードし、公開設定を **限定公開** にしてリンクをコピー
+7. https://console.cloud.google.com/auth/verification（左メニュー **確認センター**）→ **確認を準備**（または **確認のために送信**）を押し、フォームに記入
+   - スコープごとの理由（英語で書く）:
+     - `calendar.events`: "ZAGUMI registers, updates and deletes rehearsal and performance events in the user's own Google Calendar when the user is called to them. It does not read or modify any other events."
+     - `calendar.freebusy`: "ZAGUMI reads only busy time ranges to mark the user as unavailable in the schedule. It does not read event titles, locations or attendees."
+     - 狭いスコープで足りない理由: "calendar.events is the narrowest scope that allows creating events. calendar.freebusy returns only busy ranges without event details."
+   - デモ動画の URL（6 のリンク）
+   - 「Google API サービスのユーザーデータに関するポリシー（限定的使用の要件を含む）に準拠」に同意のチェック
+8. **送信**。Google から support のアドレス（F-2 で入れたもの）にメールで質問が来たら返信する。目安は、ブランドの確認が数営業日、機密性の高いスコープの確認が 3〜5 営業日。追加の質問があると数週間かかる
+9. 承認後、https://console.cloud.google.com/auth/audience の **アプリを公開**（本番環境に公開）を押す。以後はテストユーザーの制限と 7 日での連携切れがなくなる。続けて手順 I（`ORG_CREATION_OPEN=true` など）へ
 
 ---
 

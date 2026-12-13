@@ -9,7 +9,7 @@ const BRAND_DOMAIN = process.env.NEXT_PUBLIC_BRAND_DOMAIN || null;
 const TICKET_URL = process.env.NEXT_PUBLIC_TICKET_SITE_URL || (BRAND_DOMAIN ? `https://ticket.${BRAND_DOMAIN}` : null);
 const SCHEDULE_URL = process.env.NEXT_PUBLIC_SCHEDULE_SITE_URL || process.env.NEXT_PUBLIC_REHEARSAL_SITE_URL || (BRAND_DOMAIN ? `https://schedule.${BRAND_DOMAIN}` : null);
 
-const TICKET_ONLY = ["/admin", "/cast", "/reception", "/e", "/my", "/order", "/portal", "/api/checkout", "/api/guest-reservation", "/api/pay", "/api/stripe", "/api/cron/send-reminders"];
+const TICKET_ONLY = ["/admin", "/cast", "/reception", "/e", "/my", "/order", "/portal", "/api/checkout", "/api/guest-reservation", "/api/pay", "/api/stripe", "/api/cron/send-reminders", "/expenses"];
 // スケジュールとシフトで共通の rh_ 基盤のパス
 const RH_COMMON = ["/rehearsal", "/me", "/o", "/orgs", "/join", "/onboarding", "/platform", "/signup", "/auth/line", "/api/google", "/api/ical", "/api/line", "/api/push", "/api/me", "/api/cron/rehearsal-notify"];
 // スケジュールだけの機能(空き状況の共有、公式サイト、セルフ公演の引き渡し)
@@ -61,7 +61,7 @@ export function proxy(req: NextRequest) {
 export const config = {
   matcher: [
     "/admin/:path*", "/cast/:path*", "/reception/:path*", "/e/:path*", "/my/:path*", "/order/:path*", "/portal/:path*",
-    "/api/checkout/:path*", "/api/guest-reservation/:path*", "/api/pay/:path*", "/api/stripe/:path*", "/api/cron/send-reminders/:path*",
+    "/api/checkout/:path*", "/api/guest-reservation/:path*", "/api/pay/:path*", "/api/stripe/:path*", "/api/cron/send-reminders/:path*", "/expenses/:path*",
     "/rehearsal/:path*", "/me/:path*", "/o/:path*", "/orgs/:path*", "/join/:path*", "/onboarding/:path*", "/platform/:path*", "/signup/:path*", "/auth/:path*", "/login", "/a/:path*", "/handover/:path*",
     "/api/google/:path*", "/api/ical/:path*", "/api/line/:path*", "/api/push/:path*", "/api/me/:path*", "/api/cron/rehearsal-notify/:path*",
   ],

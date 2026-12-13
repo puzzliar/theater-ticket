@@ -12,7 +12,7 @@
 | 2 | Vercel に `zagumi-schedule` と `zagumi-shift` を作る | 45 分 | DNS 反映 数分〜数時間 | 1 |
 | 3 | Supabase Auth を設定する | 20 分 | なし | 1 |
 | 4 | Resend を設定する | 30 分 | DNS 反映 | 1 |
-| 5 | Google Cloud（カレンダー連携） | 40 分 | **審査 1〜6 週間** | 1、3 |
+| 5 | Google Cloud（Google ログインとカレンダー連携） | 40 分 | **審査 1〜6 週間** | 1、3 |
 | 6 | LINE Developers | 30 分 | なし | 2 |
 | 7 | Web プッシュ鍵・スケジューラ・運営アカウント | 30 分 | なし | 2 |
 | 8 | 規約・プライバシー・運営者情報 | 法務次第 | 法務レビュー | 1 |
@@ -48,7 +48,7 @@ ZAGUMIスケジュール・ZAGUMIシフト・ブランドのトップ（ルー�
 ダッシュボード: https://supabase.com/dashboard/project/whpbuqtnynhxejpbplpe（プロジェクト `zagumi`。2026-12-13 に新設し、全マイグレーション適用済み。Vercel 4 プロジェクトの URL / anon キーは差し替え済み）
 
 - [ ] **3-1** Authentication → URL Configuration: Site URL `https://schedule.zagumi.app`、Redirect URLs に `https://schedule.zagumi.app/auth/callback`、`https://schedule.zagumi.app/**`、`https://shift.zagumi.app/auth/callback`、`https://shift.zagumi.app/**`、`https://ticket.zagumi.app/**` を追加（B-1）
-- [ ] **3-2** **Google ログインを有効にする（未設定。2026-12-13 に「Google で登録」が動かない原因と確認）**: Google Cloud に専用プロジェクト `zagumi` と OAuth クライアント `zagumi-web` を作り、Supabase の Authentication → Sign In / Providers → Google に Client ID / Secret を入れて ON（B-2）
+- [ ] **3-2** Authentication → Providers → Google を **ON** にし、Client ID / Client Secret を入れる（B-2）。**新プロジェクト `zagumi` では未設定**（2026-12-13 の Auth ログで、schedule・shift の「Google で登録」が `provider is not enabled` で 400 になっていたことを確認）。Client ID / Secret は、ステップ 5 で作る ZAGUMI 専用のクライアント `zagumi-web` の値を使う（F-3）。設定されるまでは、画面に「Google での登録・ログインを準備中」と出る
 - [ ] **3-3** Authentication → Settings（旧 Auth → Configuration）→ **Allow manual linking** を **ON**（B-2b）。これが OFF だと「Google アカウントを追加」が失敗する
 - [ ] **3-4** Confirm email を **ON**（B-3）
 - [ ] **3-5** Authentication → Settings → Password → **Leaked password protection** を **ON**（アドバイザリ警告の解消。メール＋パスワード登録者の保護）
@@ -64,11 +64,11 @@ ZAGUMIスケジュール・ZAGUMIシフト・ブランドのトップ（ルー�
 
 ## ステップ 5. Google Cloud（手順書 F）
 
-- [ ] **5-1** Google Cloud Console で Calendar API を有効化（F-1）
-- [ ] **5-2** OAuth 同意画面（3-2 で作成済み）にカレンダーの設定を足す: サポートメール、承認済みドメイン `zagumi.app`、スコープ `calendar.events`、テストユーザーにあなたと β 参加者のメールを追加（F-2）
-- [ ] **5-3** 3-2 で作った OAuth クライアント `zagumi-web` にリダイレクト URI `https://schedule.zagumi.app/api/google/callback` と `https://shift.zagumi.app/api/google/callback` を追加。Client ID / Secret を Vercel の `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` に登録（F-3）
+- [ ] **5-1** Google Cloud Console で ZAGUMI 専用のプロジェクト `zagumi` を作り、Calendar API を有効化（F-1）。ほかのアプリのプロジェクトとは共用しない（2026-12-13 決定）
+- [ ] **5-2** OAuth 同意画面: アプリ名 `ZAGUMI`、サポートメール、承認済みドメイン `zagumi.app` と `whpbuqtnynhxejpbplpe.supabase.co`、ホームページ `https://zagumi.app/`、プライバシーポリシー `https://zagumi.app/privacy`、利用規約 `https://zagumi.app/terms`、スコープ `openid` `userinfo.email` `userinfo.profile` `calendar.events` `calendar.freebusy`、テストユーザーにあなたと β 参加者のメールを追加（F-2）
+- [ ] **5-3** OAuth クライアント（ウェブ）`zagumi-web` を作成: リダイレクト URI `https://whpbuqtnynhxejpbplpe.supabase.co/auth/v1/callback`、`https://schedule.zagumi.app/api/google/callback`、`https://shift.zagumi.app/api/google/callback`。Client ID / Secret を Supabase の Google プロバイダー（3-2）と、Vercel `zagumi-schedule`・`zagumi-shift` の `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` に登録（F-3）
 - [ ] **5-4** 再デプロイ後、`/me/settings` で出演者用・主催者用それぞれ「Google カレンダーと連携」が成功することを確認（F-4）
-- [ ] **5-5** 一般公開前に審査を申請（F-5）。Search Console でドメイン所有権確認 → 同意画面の「アプリを公開」→ 審査。承認まで 1〜6 週間。テストユーザー 100 人までは審査前でも使える
+- [ ] **5-5** 一般公開前に審査を申請（F-5）。Search Console で `zagumi.app` の所有権を確認 → 承認済みドメインを `zagumi.app` だけにする → デモ動画（YouTube 限定公開）→ 確認センターからブランドと機密性の高いスコープの確認を送信 → 承認後に「アプリを公開」。目安は数営業日〜数週間。テストユーザー 100 人までは審査前でも使える。却下が続く場合は Supabase のカスタムドメイン（有料）を検討
 
 ## ステップ 6. LINE Developers（手順書 G）
 
