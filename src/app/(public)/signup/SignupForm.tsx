@@ -57,7 +57,8 @@ export default function SignupForm() {
     }
     const { error } = await supabaseBrowser().auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}` },
+      // 複数の Google アカウントを使い分ける人が多いため、毎回アカウントを選べるようにする
+      options: { redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`, queryParams: { prompt: "select_account" } },
     });
     if (error) {
       setGoogleError("Google での登録を開始できませんでした。時間をおいて再度お試しください。");
