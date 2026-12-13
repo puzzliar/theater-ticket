@@ -48,7 +48,7 @@ ZAGUMIスケジュール・ZAGUMIシフト・ブランドのトップ（ルー�
 ダッシュボード: https://supabase.com/dashboard/project/whpbuqtnynhxejpbplpe（プロジェクト `zagumi`。2026-12-13 に新設し、全マイグレーション適用済み。Vercel 4 プロジェクトの URL / anon キーは差し替え済み）
 
 - [ ] **3-1** Authentication → URL Configuration: Site URL `https://schedule.zagumi.app`、Redirect URLs に `https://schedule.zagumi.app/auth/callback`、`https://schedule.zagumi.app/**`、`https://shift.zagumi.app/auth/callback`、`https://shift.zagumi.app/**`、`https://ticket.zagumi.app/**` を追加（B-1）
-- [ ] **3-2** Authentication → Providers → Google が ON であることを確認（B-2）
+- [ ] **3-2** **Google ログインを有効にする（未設定。2026-12-13 に「Google で登録」が動かない原因と確認）**: Google Cloud に専用プロジェクト `zagumi` と OAuth クライアント `zagumi-web` を作り、Supabase の Authentication → Sign In / Providers → Google に Client ID / Secret を入れて ON（B-2）
 - [ ] **3-3** Authentication → Settings（旧 Auth → Configuration）→ **Allow manual linking** を **ON**（B-2b）。これが OFF だと「Google アカウントを追加」が失敗する
 - [ ] **3-4** Confirm email を **ON**（B-3）
 - [ ] **3-5** Authentication → Settings → Password → **Leaked password protection** を **ON**（アドバイザリ警告の解消。メール＋パスワード登録者の保護）
@@ -65,8 +65,8 @@ ZAGUMIスケジュール・ZAGUMIシフト・ブランドのトップ（ルー�
 ## ステップ 5. Google Cloud（手順書 F）
 
 - [ ] **5-1** Google Cloud Console で Calendar API を有効化（F-1）
-- [ ] **5-2** OAuth 同意画面: アプリ名 `ZAGUMIスケジュール`、サポートメール、承認済みドメイン `zagumi.app`、プライバシーポリシー `https://schedule.zagumi.app/privacy`、スコープ `calendar.events`、テストユーザーにあなたと β 参加者のメールを追加（F-2）
-- [ ] **5-3** OAuth クライアント（ウェブ）作成: リダイレクト URI `https://schedule.zagumi.app/api/google/callback` と `https://shift.zagumi.app/api/google/callback`。Client ID / Secret を Vercel の `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` に登録（F-3）
+- [ ] **5-2** OAuth 同意画面（3-2 で作成済み）にカレンダーの設定を足す: サポートメール、承認済みドメイン `zagumi.app`、スコープ `calendar.events`、テストユーザーにあなたと β 参加者のメールを追加（F-2）
+- [ ] **5-3** 3-2 で作った OAuth クライアント `zagumi-web` にリダイレクト URI `https://schedule.zagumi.app/api/google/callback` と `https://shift.zagumi.app/api/google/callback` を追加。Client ID / Secret を Vercel の `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` に登録（F-3）
 - [ ] **5-4** 再デプロイ後、`/me/settings` で出演者用・主催者用それぞれ「Google カレンダーと連携」が成功することを確認（F-4）
 - [ ] **5-5** 一般公開前に審査を申請（F-5）。Search Console でドメイン所有権確認 → 同意画面の「アプリを公開」→ 審査。承認まで 1〜6 週間。テストユーザー 100 人までは審査前でも使える
 

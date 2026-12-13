@@ -5,9 +5,13 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { HOME_AFTER_LOGIN, IS_REHEARSAL } from "@/lib/app";
+import { GOOGLE_LOGIN_ERROR, startGoogleLogin } from "@/lib/google-login";
 
 const ERROR_TEXT: Record<string, string> = {
   auth: "ログイン処理に失敗しました。もう一度お試しください。",
+  google_cancelled: "Google ログインがキャンセルされました。",
+  google_disabled: GOOGLE_LOGIN_ERROR.disabled,
+  link_expired: "リンクの有効期限が切れています。もう一度お試しください。",
   line: "LINE ログインに失敗しました。",
   line_state: "LINE ログインの確認に失敗しました。もう一度お試しください。",
   line_not_configured: "この環境では LINE ログインは利用できません。",
@@ -22,6 +26,7 @@ export default function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(sp.get("error") ? (ERROR_TEXT[sp.get("error")!] ?? "エラーが発生しました。") : null);
+  const [googleError, setGoogleError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const lineEnabled = IS_REHEARSAL && process.env.NEXT_PUBLIC_LINE_LOGIN_ENABLED === "true";
 
@@ -42,12 +47,11 @@ export default function LoginForm() {
 
   async function google() {
     setBusy(true);
-    const { error } = await supabaseBrowser().auth.signInWithOAuth({
-      provider: "google",
-      options: { redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}` },
-    });
-    if (error) {
-      setError("Google ログインを開始できませんでした。");
+    setError(null);
+    setGoogleError(null);
+    const r = await startGoogleLogin(next);
+    if (!r.ok) {
+      setGoogleError(GOOGLE_LOGIN_ERROR[r.reason]);
       setBusy(false);
     }
   }
@@ -63,6 +67,7 @@ export default function LoginForm() {
       </div>
       <div className="space-y-2">
         <button onClick={google} disabled={busy} className={`${btn} border border-line-strong bg-white text-fg hover:bg-surface-2`}>Google でログイン</button>
+        {googleError && <p role="alert" className="text-sm text-red-600">{googleError}</p>}
         {lineEnabled && (
           <a href={`/auth/line?next=${encodeURIComponent(next)}`} className={`${btn} block bg-[#06C755] text-center text-white hover:opacity-90`}>LINE でログイン</a>
         )}
