@@ -237,6 +237,11 @@ export default function PurchaseForm(props: Props) {
         </div>
         {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
         <p className="mt-3 text-xs text-dim">
+          お客様情報は、チケットの発行・ご連絡と公演の運営のために利用し、公演の主催者と「扱い」に選んだキャストに提供します。お手続きにより
+          <a href="/privacy" target="_blank" className="text-accent-text hover:underline">プライバシーポリシー</a>
+          に同意したものとみなします。
+        </p>
+        <p className="mt-1 text-xs text-dim">
           お支払い完了後、チケット(QRコード)ページのURLをメールでお送りします。購入者都合のキャンセルは販売額の5%+決済手数料を差し引いて返金します。
         </p>
       </section>
