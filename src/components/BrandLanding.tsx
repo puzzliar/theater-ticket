@@ -1,4 +1,4 @@
-import { SCHEDULE_SITE_URL, SHIFT_SITE_URL, TICKET_SITE_URL } from "@/lib/app";
+import { PAY_SITE_URL, SCHEDULE_SITE_URL, SHIFT_SITE_URL, TICKET_SITE_URL } from "@/lib/app";
 
 // ZAGUMI ブランドのトップページ(ルートドメイン用)。各サービスへの入口と共通アカウントの説明だけを置く。
 // サービス同士は相互リンクしない方針だが、ブランドのトップは唯一の「入口」としてリンクする
@@ -7,7 +7,7 @@ const SERVICES = [
   { key: "shift", name: "ZAGUMIシフト", logo: "/brand/zagumi-shift-mark.svg", url: SHIFT_SITE_URL, lead: "回ごとに役割を埋める、イマーシブ公演のシフト表", body: "回の一括生成、入れる回の受付、自動割り当て、確定の一斉通知、出演回数の集計。ウォークスルー型や 1 人 1 組誘導型の公演のために。", status: "β" },
   { key: "ticket", name: "ZAGUMIチケット", logo: "/brand/zagumi-ticket-mark.svg", url: TICKET_SITE_URL, lead: "小劇場公演のチケット販売", body: "指定席と自由席の混合販売、キャスト扱いの管理、ゲスト予約、QR チェックイン。", status: "準備中" },
   { key: "goods", name: "ZAGUMI物販", logo: "/brand/zagumi-goods-mark.svg", url: null, lead: "事前物販と当日物販", body: "公演グッズの事前予約と当日販売、キャストごとの売上集計。", status: "構想中" },
-  { key: "pay", name: "ZAGUMI精算", logo: "/brand/zagumi-pay-mark.svg", url: null, lead: "キャスト精算", body: "出演回数・チケット扱い・物販の実績から、キャストへの精算をまとめる。", status: "構想中" },
+  { key: "pay", name: "ZAGUMI精算", logo: "/brand/zagumi-pay-mark.svg", url: PAY_SITE_URL, lead: "公演のお金と、座組への精算", body: "公演の予算と収支、立替経費の申請と承認、ギャラ・チケットバック・源泉徴収をまとめた 1 人 1 枚の精算書。", status: "準備中" },
 ];
 
 export default function BrandLanding() {

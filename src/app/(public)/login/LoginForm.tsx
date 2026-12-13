@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { supabaseBrowser } from "@/lib/supabase/client";
-import { HOME_AFTER_LOGIN, IS_REHEARSAL } from "@/lib/app";
+import { HOME_AFTER_LOGIN, IS_PAY, IS_REHEARSAL } from "@/lib/app";
 
 const ERROR_TEXT: Record<string, string> = {
   auth: "ログイン処理に失敗しました。もう一度お試しください。",
@@ -56,9 +56,9 @@ export default function LoginForm() {
   return (
     <div className="mx-auto max-w-sm space-y-6">
       <div>
-        <h1 className="text-xl font-bold">{IS_REHEARSAL ? "ログイン" : "関係者ログイン"}</h1>
+        <h1 className="text-xl font-bold">{IS_REHEARSAL || IS_PAY ? "ログイン" : "関係者ログイン"}</h1>
         <p className="mt-1 text-sm text-muted">
-          {IS_REHEARSAL ? "ZAGUMIアカウントでログインします。" : "主催・キャスト・受付スタッフ用のログインです。ZAGUMIアカウントでログインします。"}
+          {IS_REHEARSAL ? "ZAGUMIアカウントでログインします。" : IS_PAY ? "ZAGUMIアカウントでログインします。スケジュールやシフトと同じアカウントです。" : "主催・キャスト・受付スタッフ用のログインです。ZAGUMIアカウントでログインします。"}
         </p>
       </div>
       <div className="space-y-2">

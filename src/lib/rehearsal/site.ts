@@ -10,7 +10,7 @@ import type { CreditRow, PublicProfileRow } from "./types";
 export const HANDLE_RE = /^[a-z0-9][a-z0-9_-]{2,29}$/;
 export const RESERVED_HANDLES = new Set([
   "me", "o", "orgs", "join", "login", "signup", "onboarding", "platform", "terms", "privacy", "api", "auth", "a", "rehearsal", "handover",
-  "admin", "cast", "e", "my", "order", "portal", "reception", "_next", "favicon.ico", "sw.js", "robots.txt", "sitemap.xml", "zagumi", "puzzliar",
+  "admin", "cast", "e", "my", "order", "portal", "reception", "home", "p", "expenses", "settlements", "pay", "_next", "favicon.ico", "sw.js", "robots.txt", "sitemap.xml", "zagumi", "puzzliar",
   "about", "help", "support", "contact", "news", "blog", "app", "www", "mail", "static", "assets", "public", "null", "undefined",
 ]);
 

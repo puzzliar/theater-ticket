@@ -1,10 +1,11 @@
-# ZAGUMI — 🎭 ZAGUMIスケジュール / 🗂 ZAGUMIシフト / 🎫 ZAGUMIチケット
+# ZAGUMI — 🎭 ZAGUMIスケジュール / 🗂 ZAGUMIシフト / 🎫 ZAGUMIチケット / 💴 ZAGUMI精算
 
-小劇場向けブランド **ZAGUMI**（座組）の 3 つのサービスを 1 つのリポジトリで開発している。運営は PUZZLIAR。**アカウント（ZAGUMIアカウント）は共通（同じ Supabase Auth・`core_` 基盤）だが、サービスとしては独立**しており、別ドメイン・別 Vercel プロジェクトで配信する。環境変数 `NEXT_PUBLIC_APP` でどれとしてビルドするかを切り替える（`rehearsal`＝スケジュール、`shift`＝シフト、`brand`＝ブランドのトップ、未設定＝チケット販売）。ドメインは `zagumi.app`（ルート＝ブランドのトップ）と `schedule.` / `shift.` / `ticket.` のサブドメイン。`NEXT_PUBLIC_BRAND_DOMAIN=zagumi.app` を全プロジェクトに設定する。
+小劇場向けブランド **ZAGUMI**（座組）の 4 つのサービスを 1 つのリポジトリで開発している。運営は PUZZLIAR。**アカウント（ZAGUMIアカウント）は共通（同じ Supabase Auth・`core_` 基盤）だが、サービスとしては独立**しており、別ドメイン・別 Vercel プロジェクトで配信する。環境変数 `NEXT_PUBLIC_APP` でどれとしてビルドするかを切り替える（`rehearsal`＝スケジュール、`shift`＝シフト、`pay`＝精算、`brand`＝ブランドのトップ、未設定＝チケット販売）。ドメインは `zagumi.app`（ルート＝ブランドのトップ）と `schedule.` / `shift.` / `ticket.` / `pay.` のサブドメイン。`NEXT_PUBLIC_BRAND_DOMAIN=zagumi.app` を全プロジェクトに設定する。
 
 - **ZAGUMIチケット**: 指定席+自由席の混合販売、キャスト「扱い」管理とギャランティ連動、キャストによるゲスト予約、QRチェックイン
 - **ZAGUMIスケジュール**（無料・多主催者向け）: 小劇場の稽古・本番の予定の召集と出欠、セルフ公演(主催者未登録でも使える)、空き状況の ○×△ 共有、仮押さえ、キャスト公式サイト、シーン進捗、空き時間、代役募集、Google カレンダー／LINE 連携
 - **ZAGUMIシフト**（無料・多主催者向け）: イマーシブ公演(ウォークスルー型・1 人 1 組誘導型)のシフト組み。回×役割の表、回の一括生成、希望の受付、自動割り当て、確定の一斉通知、出演回数の集計。スケジュールと同じ `rh_` 基盤・座組を使い、公演の `management_mode` で分かれる
+- **ZAGUMI精算**: 公演ごとの予算・収支、立替経費の申請と承認、座組メンバーへの精算書(ギャラ・源泉・立替・キャスト代払いの差し引き)。スケジュール／シフトと同じ座組・公演の上で動き、ZAGUMIチケットの売上・チケットバックと連動する。詳細: [docs/pay.md](docs/pay.md)
 
 - 要件定義: [docs/requirements.md](docs/requirements.md)(v1.1)
 - ドメインモデル・DB設計: [docs/domain-model.md](docs/domain-model.md)
@@ -48,6 +49,17 @@
 | `/me/site` `/[handle]` | 本人・公開 | キャスト公式サイト(出演履歴・近日の出演・写真・リンク) |
 | `/o/[slug]/p/[id]/import` `/handover/[token]` | 管理者・主催者 | 日程テキストの取り込み、セルフ公演の主催者への引き渡し |
 | `/api/ical/[token]` `/api/google/*` `/api/line/webhook` `/api/push/subscribe` `/api/cron/rehearsal-notify` | 連携 | iCal、Google Calendar API、LINE Messaging API、Web プッシュ、定時通知 |
+
+### ZAGUMI精算（`NEXT_PUBLIC_APP=pay`。`core_` + `rh_` + `py_`）
+
+| パス | 対象 | 内容 |
+|---|---|---|
+| `/` `/home` | 全員 | サービス紹介 / 自分の申請・精算書と、主催する公演・参加している公演 |
+| `/p/[productionId]` | 主催 | 予算・収支、ZAGUMIチケットとの連動、CSV |
+| `/p/[productionId]/expenses` | 主催 | 経費申請の承認・却下・精算済み |
+| `/p/[productionId]/settlement` | 主催 | 座組精算(メンバー・調整・確定・精算完了)、CSV |
+| `/expenses` | 座組のメンバー | 立替経費の申請(領収書は任意) |
+| `/settlements` `/settlements/[id]` | 本人・主催 | 確定した精算書の一覧と印刷用の精算書 |
 
 ## 開発
 
