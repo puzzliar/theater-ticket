@@ -5,6 +5,7 @@ import { ORG_ID, HOLD_MINUTES, SITE_URL, CANCEL_FEE_RATE } from "@/lib/constants
 import { getStripe } from "@/lib/stripe";
 import { sendEmail } from "@/lib/email";
 import type { AreaRow, OrderRow } from "@/lib/types";
+import { PRIVACY_VERSION, TERMS_VERSION } from "@/lib/core/types";
 
 export interface CartItem {
   ticketTypeId: string;
@@ -381,4 +382,19 @@ export async function ensureStockRows(eventId: string): Promise<void> {
       );
     }
   }
+}
+
+// 購入者の利用規約・プライバシーポリシーへの同意を記録する(どの版に同意したかを後から確認できるように)。
+// 購入者はアカウントを持たないため core_consents ではなく注文の監査ログに残す
+export async function recordTermsConsent(orderId: string, flow: "checkout" | "pay"): Promise<void> {
+  const admin = supabaseAdmin();
+  const { error } = await admin.from("tk_audit_logs").insert({
+    org_id: ORG_ID,
+    actor_user_id: null,
+    action: "order.terms_agreed",
+    target_table: "tk_orders",
+    target_id: orderId,
+    detail: { flow, termsVersion: TERMS_VERSION, privacyVersion: PRIVACY_VERSION },
+  });
+  if (error) console.error("recordTermsConsent", error);
 }

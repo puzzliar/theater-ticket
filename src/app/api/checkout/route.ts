@@ -1,21 +1,26 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createOnlineOrder, finalizeOrder, OrderError, type CartItem } from "@/lib/orders";
+import { createOnlineOrder, finalizeOrder, OrderError, recordTermsConsent, type CartItem } from "@/lib/orders";
+import { TERMS_VERSION } from "@/lib/core/types";
 import { getStripe } from "@/lib/stripe";
 import { SITE_URL } from "@/lib/constants";
 
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { eventId, stageId, castId, buyerName, buyerEmail, items } = body as {
+    const { eventId, stageId, castId, buyerName, buyerEmail, items, agreeTerms } = body as {
       eventId: string;
       stageId: string;
       castId: string | null;
       buyerName: string;
       buyerEmail: string;
       items: CartItem[];
+      agreeTerms?: boolean;
     };
     if (!eventId || !stageId || !buyerName || !buyerEmail || !Array.isArray(items)) {
       return NextResponse.json({ error: "入力が不正です" }, { status: 400 });
+    }
+    if (agreeTerms !== true) {
+      return NextResponse.json({ error: "利用規約とプライバシーポリシーへの同意が必要です" }, { status: 400 });
     }
 
     const { order, total } = await createOnlineOrder({
@@ -26,6 +31,7 @@ export async function POST(req: NextRequest) {
       buyerEmail,
       items,
     });
+    await recordTermsConsent(order.id, "checkout");
 
     const stripe = getStripe();
     if (!stripe) {
@@ -47,7 +53,7 @@ export async function POST(req: NextRequest) {
           quantity: 1,
         },
       ],
-      metadata: { order_id: order.id },
+      metadata: { order_id: order.id, terms_version: TERMS_VERSION },
       expires_at: Math.floor(Date.now() / 1000) + 30 * 60,
       success_url: `${SITE_URL}/order/complete?token=${order.manage_token}`,
       cancel_url: `${SITE_URL}/e/${eventId}/s/${stageId}`,

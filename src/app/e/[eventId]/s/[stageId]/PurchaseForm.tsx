@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import type { AreaRow, SeatClassRow, SeatRow, StockRow, TicketTypeRow } from "@/lib/types";
 import { yen } from "@/lib/format";
 import SeatMap from "@/components/SeatMap";
+import TermsConsent from "@/components/TermsConsent";
 
 interface Props {
   eventId: string;
@@ -26,6 +27,7 @@ export default function PurchaseForm(props: Props) {
   const [castId, setCastId] = useState<string | "">(props.defaultCastId ?? "");
   const [buyerName, setBuyerName] = useState("");
   const [buyerEmail, setBuyerEmail] = useState("");
+  const [agreed, setAgreed] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -62,6 +64,7 @@ export default function PurchaseForm(props: Props) {
     if (items.length === 0) return setError("チケットを選択してください");
     if (!buyerName.trim()) return setError("お名前を入力してください");
     if (!/.+@.+\..+/.test(buyerEmail)) return setError("メールアドレスを正しく入力してください");
+    if (!agreed) return setError("利用規約とプライバシーポリシーへの同意が必要です");
     setSubmitting(true);
     try {
       const res = await fetch("/api/checkout", {
@@ -73,6 +76,7 @@ export default function PurchaseForm(props: Props) {
           castId: castId || null,
           buyerName: buyerName.trim(),
           buyerEmail: buyerEmail.trim(),
+          agreeTerms: agreed,
           items: items.map(({ ticketTypeId, qty, seatIds }) => ({ ticketTypeId, qty, seatIds })),
         }),
       });
@@ -225,11 +229,14 @@ export default function PurchaseForm(props: Props) {
             ))}
           </ul>
         )}
+        <div className="mb-4">
+          <TermsConsent checked={agreed} onChange={setAgreed} />
+        </div>
         <div className="flex items-center justify-between">
           <p className="text-lg font-semibold">合計 {yen(total)}</p>
           <button
             onClick={submit}
-            disabled={submitting}
+            disabled={submitting || !agreed}
             className="rounded-lg bg-accent px-6 py-2 font-semibold text-accent-ink hover:bg-accent-hover disabled:opacity-50"
           >
             {submitting ? "処理中..." : "決済へ進む"}
