@@ -48,7 +48,7 @@ function BrandTopBar() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/brand/zagumi-logo.svg" alt="ZAGUMI" className="h-9 w-auto" />
         </Link>
-        <nav className="text-sm text-muted"><a href="#services" className="hover:text-fg">サービス</a></nav>
+        <nav className="text-sm text-muted"><a href="/#services" className="hover:text-fg">サービス</a></nav>
       </div>
     </header>
   );
