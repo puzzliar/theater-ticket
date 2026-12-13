@@ -44,8 +44,11 @@ export const HOME_AFTER_LOGIN = IS_REHEARSAL ? "/me" : "/portal";
 export const BRAND_DOMAIN = process.env.NEXT_PUBLIC_BRAND_DOMAIN || null;
 const sub = (host: string) => (BRAND_DOMAIN ? `https://${host}.${BRAND_DOMAIN}` : null);
 // 他サービスの URL(任意)。設定されていれば、こちらのサービスに存在しないパスを相手へ転送する。
-// 各サービスの画面には相互リンクを置かない(サービスは独立させる方針)。ブランドのトップページだけが入口として各サービスへリンクする
+// 各サービスの画面には相互リンクを置かない(サービスは独立させる方針)。ブランドのトップページだけが入口として各サービスへリンクする。
+// 逆向き(各サービスのトップページ → ブランドのトップ)のリンクは置く(BrandSiteLink)
 export const TICKET_SITE_URL = process.env.NEXT_PUBLIC_TICKET_SITE_URL || sub("ticket");
 export const SCHEDULE_SITE_URL = process.env.NEXT_PUBLIC_SCHEDULE_SITE_URL || process.env.NEXT_PUBLIC_REHEARSAL_SITE_URL || sub("schedule");
 export const SHIFT_SITE_URL = process.env.NEXT_PUBLIC_SHIFT_SITE_URL || sub("shift");
 export const BRAND_SITE_URL = process.env.NEXT_PUBLIC_BRAND_SITE_URL || (BRAND_DOMAIN ? `https://${BRAND_DOMAIN}` : null);
+// 各サービスのトップページから張るブランドのトップへのリンク先(環境変数が未設定でも本番の zagumi.app を指す)
+export const BRAND_HOME_URL = BRAND_SITE_URL || "https://zagumi.app";

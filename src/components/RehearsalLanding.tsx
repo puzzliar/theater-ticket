@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { SessionUser } from "@/lib/core/session";
+import BrandSiteLink from "@/components/BrandSiteLink";
 
 // ZAGUMIスケジュールのトップページ(独立したサービスとして配信。ZAGUMIチケットとは ZAGUMIアカウントのみ共有)
 const FEATURES: [string, string][] = [
@@ -62,6 +63,8 @@ export default function RehearsalLanding({ me, deleted }: { me: SessionUser | nu
           <p>現在はクローズド β として招待制で運用しています。座組(団体)を作成するには運営が発行する主催者コードが必要です。キャストとして参加する場合は、主催者から受け取った招待リンクを開いてください。</p>
           <p className="text-xs text-dim">アカウントは ZAGUMI の他のサービス(シフト・チケット・物販・精算)と共通です。イマーシブ公演のシフト組みは ZAGUMIシフトをご利用ください。</p>
         </section>
+
+        <BrandSiteLink />
       </div>
     </div>
   );

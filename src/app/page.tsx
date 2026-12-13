@@ -6,6 +6,7 @@ import { getSessionUser } from "@/lib/core/session";
 import RehearsalLanding from "@/components/RehearsalLanding";
 import ShiftLanding from "@/components/ShiftLanding";
 import BrandLanding from "@/components/BrandLanding";
+import BrandSiteLink from "@/components/BrandSiteLink";
 
 export const dynamic = "force-dynamic";
 
@@ -56,6 +57,7 @@ async function TicketHome() {
           );
         })}
       </div>
+      <BrandSiteLink className="pt-6" />
     </div>
   );
 }

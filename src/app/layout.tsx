@@ -14,6 +14,7 @@ export const metadata: Metadata = {
 };
 
 // サービスごとに独立したシェル。ZAGUMIスケジュール・ZAGUMIシフト・ZAGUMIチケットは ZAGUMIアカウントを共有するが相互リンクは置かない
+// (各サービスのトップページの末尾にだけ、ブランドのトップ zagumi.app への BrandSiteLink を置く)
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="ja">
