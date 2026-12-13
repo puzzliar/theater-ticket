@@ -113,7 +113,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
       </section>
 
       <section className="grid gap-4 md:grid-cols-2">
-        <div className="space-y-2 rounded-xl border border-line bg-surface p-4">
+        <div id="line" className="scroll-mt-20 space-y-2 rounded-xl border border-line bg-surface p-4">
           <h2 className="font-semibold">LINE</h2>
           {lineMsg && <p className={`text-sm ${lineMsg.cls}`}>{lineMsg.text}</p>}
           {line ? (

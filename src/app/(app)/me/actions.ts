@@ -8,6 +8,7 @@ import { jstToIso } from "@/lib/rehearsal/time";
 import { redirect } from "next/navigation";
 import { ensurePersonalOrg } from "@/lib/rehearsal/personal";
 import type { Response } from "@/lib/rehearsal/types";
+import { getSettings } from "@/lib/rehearsal/profile";
 
 async function requireMe() {
   const me = await getSessionUser();
@@ -67,4 +68,18 @@ export async function createSelfProduction(formData: FormData) {
   if (p) await supabaseAdmin().from("rh_production_members").upsert({ production_id: data.id, participant_id: p.id, org_id: org.id }, { onConflict: "production_id,participant_id", ignoreDuplicates: true });
   revalidatePath("/me");
   redirect(`/o/${org.slug}/p/${data.id}?self=1`);
+}
+
+// 連携のおすすめ(/me)で「連携しない」を選んだことを保存する。以後この案内は出さない(設定画面からはいつでも連携できる)
+export async function dismissConnectNudge(kind: "google" | "line") {
+  const me = await requireMe();
+  if (kind !== "google" && kind !== "line") throw new Error("不正な指定です");
+  await getSettings(me.id); // 設定行が無ければ作る
+  const column = kind === "google" ? "google_calendar_nudge_dismissed_at" : "line_nudge_dismissed_at";
+  const { error } = await supabaseAdmin()
+    .from("rh_profile_settings")
+    .update({ [column]: new Date().toISOString() })
+    .eq("profile_id", me.id);
+  if (error) throw new Error(error.message);
+  revalidatePath("/me");
 }
