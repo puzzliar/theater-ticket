@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { supabaseBrowser } from "@/lib/supabase/client";
+import { isGoogleLoginEnabled } from "@/lib/supabase/google-login";
 
 // ログインに使う Google アカウントを追加する(Supabase Auth の identity linking)。
 // ログアウトせずに別の Google アカウントを同じ ZAGUMIアカウントに結びつける
@@ -11,6 +12,11 @@ export default function LinkGoogleButton() {
   async function link() {
     setBusy(true);
     setError(null);
+    if ((await isGoogleLoginEnabled()) === false) {
+      setError("現在 Google ログインを準備中のため、アカウントを追加できません。");
+      setBusy(false);
+      return;
+    }
     const { error } = await supabaseBrowser().auth.linkIdentity({
       provider: "google",
       options: { redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent("/me/settings?google_login=linked")}`, queryParams: { prompt: "select_account" } },

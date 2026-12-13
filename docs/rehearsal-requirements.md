@@ -400,7 +400,7 @@ LINE 側は審査不要。LINE Developers でプロバイダーを 1 つ作り�
 | パス | 対象 | 内容 |
 |---|---|---|
 | `/` | 公開 | サービス紹介（稽古管理の独立したトップページ。旧 `/rehearsal` は `/` へ転送） |
-| `/signup` `/login` `/auth/callback` | 全員 | メール／Google／LINE（任意）での登録・ログイン |
+| `/signup` `/login` `/auth/callback` | 全員 | メール／Google／LINE（任意）での登録・ログイン。`/signup` では Google での登録をすすめ（同じ Google アカウントでカレンダー連携まで進めやすい）、メール登録でもあとから「設定」で Google カレンダー連携と Google ログインの追加ができることを案内する。Supabase で Google が無効のときは、押した時点で「準備中」と表示する |
 | `/auth/line` `/auth/line/callback` | 全員 | LINE ログイン（自前 OIDC） |
 | `/onboarding` | 全員 | 表示名・規約同意・空き時間共有の同意・マーケティング同意 |
 | `/me` `/me/settings` | 本人 | 全組織横断の予定、出欠、代役応募、空き時間、通知設定、LINE／Google 連携、Web プッシュ、iCal、エクスポート、退会 |

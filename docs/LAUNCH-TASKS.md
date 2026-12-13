@@ -48,7 +48,7 @@ ZAGUMIスケジュール・ZAGUMIシフト・ブランドのトップ（ルー�
 ダッシュボード: https://supabase.com/dashboard/project/whpbuqtnynhxejpbplpe（プロジェクト `zagumi`。2026-12-13 に新設し、全マイグレーション適用済み。Vercel 4 プロジェクトの URL / anon キーは差し替え済み）
 
 - [ ] **3-1** Authentication → URL Configuration: Site URL `https://schedule.zagumi.app`、Redirect URLs に `https://schedule.zagumi.app/auth/callback`、`https://schedule.zagumi.app/**`、`https://shift.zagumi.app/auth/callback`、`https://shift.zagumi.app/**`、`https://ticket.zagumi.app/**` を追加（B-1）
-- [ ] **3-2** Authentication → Providers → Google が ON であることを確認（B-2）
+- [ ] **3-2** Authentication → Providers → Google を **ON** にし、Client ID / Client Secret を入れる（B-2）。**新プロジェクト `zagumi` では未設定**（2026-12-13 の Auth ログで、schedule・shift の「Google で登録」が `provider is not enabled` で 400 になっていたことを確認）。あわせて Google Cloud の OAuth クライアントの「承認済みのリダイレクト URI」に `https://whpbuqtnynhxejpbplpe.supabase.co/auth/v1/callback` を追加する（F-3 の 4）。設定されるまでは、画面に「Google での登録・ログインを準備中」と出る
 - [ ] **3-3** Authentication → Settings（旧 Auth → Configuration）→ **Allow manual linking** を **ON**（B-2b）。これが OFF だと「Google アカウントを追加」が失敗する
 - [ ] **3-4** Confirm email を **ON**（B-3）
 - [ ] **3-5** Authentication → Settings → Password → **Leaked password protection** を **ON**（アドバイザリ警告の解消。メール＋パスワード登録者の保護）

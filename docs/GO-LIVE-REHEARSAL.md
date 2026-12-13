@@ -189,11 +189,18 @@ Windows で `openssl` が無い場合は PowerShell で:
 
 ここが未登録だと、Google ログインやメール確認リンクの後に `/login?error=auth` へ戻される。Supabase の Auth 設定は 1 プロジェクトに 1 つなので、両サービスのドメインをここにまとめて登録する。
 
-### B-2. Google ログインの確認（設定済みのはず）
+### B-2. Google ログインを有効にする
 
-1. https://supabase.com/dashboard/project/whpbuqtnynhxejpbplpe/auth/providers を開く
-2. 一覧の **Google** をクリックして展開。**Enable Sign in with Google** が ON、**Client ID** と **Client Secret** が入っていることを確認
-3. 同じ画面に表示される **Callback URL (for OAuth)**（`https://whpbuqtnynhxejpbplpe.supabase.co/auth/v1/callback`）を控えておく。F-3 で Google 側のクライアントの「承認済みのリダイレクト URI」に含まれている必要がある
+2026-12-13 に Supabase を新プロジェクト `zagumi` に移したため、旧プロジェクトの Google ログイン設定は引き継がれていない（同日の Auth ログで `provider is not enabled` を確認）。次の手順で設定する。
+
+1. 先に F-1〜F-3 で Google Cloud の OAuth クライアント（ウェブ アプリケーション）を用意する。F-3 の 4 で、承認済みのリダイレクト URI に `https://whpbuqtnynhxejpbplpe.supabase.co/auth/v1/callback` を必ず入れる（カレンダー連携と同じクライアントを使ってよい）
+2. https://supabase.com/dashboard/project/whpbuqtnynhxejpbplpe/auth/providers を開く
+3. 一覧の **Google** をクリックして展開し、**Enable Sign in with Google** を ON にする
+4. **Client ID (for OAuth)** と **Client Secret (for OAuth)** に、1 のクライアントの値を貼り付けて **Save**
+5. 同じ画面に表示される **Callback URL (for OAuth)** が `https://whpbuqtnynhxejpbplpe.supabase.co/auth/v1/callback` であることを確認する
+6. 確認: シークレットウィンドウで `https://schedule.zagumi.app/signup` → **Google で登録** を押し、Google のアカウント選択画面が出れば成功。OAuth 同意画面が「テスト」のあいだは、F-2 の 4 でテストユーザーに入れた Google アカウントだけが登録できる
+
+Google が OFF のあいだは、登録・ログイン画面のボタンを押すと「現在 Google での登録・ログインを準備中です」と表示される（Supabase の公開設定 API で事前に確かめている。`src/lib/supabase/google-login.ts`）。
 
 ### B-2b. Google アカウントの追加（Manual linking）を有効にする
 
