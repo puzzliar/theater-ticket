@@ -39,3 +39,15 @@ export const CHANNEL_LABEL: Record<string, string> = {
   guest: "ゲスト予約",
   door: "当日券",
 };
+
+// 日本時間の今日(YYYY-MM-DD)。date入力の初期値用
+export function todayJst(): string {
+  return new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Tokyo" });
+}
+
+// "2026-12-12" → "12/12(土)"
+export function fmtDate(ymd: string | null | undefined): string {
+  if (!ymd) return "-";
+  const d = new Date(`${ymd.slice(0, 10)}T00:00:00+09:00`);
+  return d.toLocaleDateString("ja-JP", { timeZone: "Asia/Tokyo", month: "numeric", day: "numeric", weekday: "short" });
+}

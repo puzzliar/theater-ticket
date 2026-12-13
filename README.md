@@ -12,6 +12,7 @@
 - 共通アカウント基盤(ZAGUMIアカウント)設計案: [docs/account-platform.md](docs/account-platform.md)
 - 稽古管理 運用開始手順書: [docs/GO-LIVE-REHEARSAL.md](docs/GO-LIVE-REHEARSAL.md)
 - デプロイ手順: [docs/DEPLOY.md](docs/DEPLOY.md)
+- 予算・収支管理 / 経費精算: [docs/budget.md](docs/budget.md)
 
 ## 技術スタック
 
@@ -33,6 +34,9 @@
 | `/admin` | 主催 | 公演/座席/キャスト/扱いルール管理・売上集計・CSV |
 | `/cast` | キャスト | 自分の扱い売上・ギャラ見込み・ゲスト予約起票 |
 | `/reception` | 受付 | QR照合チェックイン・当日現金収受 |
+| `/admin/e/[eventId]/budget` | 主催 | 予算・実績・収支予測(チケット売上/ギャラ自動連動)・CSV |
+| `/admin/expenses` | 主催 | 経費申請の承認/却下・精算 |
+| `/expenses` | キャスト・スタッフ | 立替経費の申請(領収書添付は任意) |
 
 ### ZAGUMIスケジュール（`NEXT_PUBLIC_APP=rehearsal`。無料・多主催者向け。`core_` 共通アカウント基盤 + `rh_`）
 
