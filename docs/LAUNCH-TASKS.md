@@ -68,7 +68,7 @@ ZAGUMIスケジュール・ZAGUMIシフト・ブランドのトップ（ルー�
 - [ ] **5-2** OAuth 同意画面: アプリ名 `ZAGUMI`、サポートメール、承認済みドメイン `zagumi.app` と `whpbuqtnynhxejpbplpe.supabase.co`、ホームページ `https://zagumi.app/`、プライバシーポリシー `https://zagumi.app/privacy`、利用規約 `https://zagumi.app/terms`、スコープ `openid` `userinfo.email` `userinfo.profile` `calendar.events` `calendar.freebusy`、テストユーザーにあなたと β 参加者のメールを追加（F-2）
 - [ ] **5-3** OAuth クライアント（ウェブ）`zagumi-web` を作成: リダイレクト URI `https://whpbuqtnynhxejpbplpe.supabase.co/auth/v1/callback`、`https://schedule.zagumi.app/api/google/callback`、`https://shift.zagumi.app/api/google/callback`。Client ID / Secret を Supabase の Google プロバイダー（3-2）と、Vercel `zagumi-schedule`・`zagumi-shift` の `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` に登録（F-3）
 - [ ] **5-4** 再デプロイ後、`/me/settings` で出演者用・主催者用それぞれ「Google カレンダーと連携」が成功することを確認（F-4）
-- [ ] **5-5** 一般公開前に審査を申請（F-5）。Search Console でドメイン所有権確認 → 同意画面の「アプリを公開」→ 審査。承認まで 1〜6 週間。テストユーザー 100 人までは審査前でも使える
+- [ ] **5-5** 一般公開前に審査を申請（F-5）。Search Console で `zagumi.app` の所有権を確認 → 承認済みドメインを `zagumi.app` だけにする → デモ動画（YouTube 限定公開）→ 確認センターからブランドと機密性の高いスコープの確認を送信 → 承認後に「アプリを公開」。目安は数営業日〜数週間。テストユーザー 100 人までは審査前でも使える。却下が続く場合は Supabase のカスタムドメイン（有料）を検討
 
 ## ステップ 6. LINE Developers（手順書 G）
 

@@ -394,15 +394,36 @@ ZAGUMI 専用の Google Cloud プロジェクトと OAuth クライアントを 
 
 ### F-5. 審査を申請する（一般公開前）
 
-1. F-2 の **ブランディング** がすべて埋まっていること、D の規約・ポリシーが本番 URL で公開されていることを確認
-2. ドメイン所有権の確認: https://search.google.com/search-console を開き、**プロパティを追加** → **ドメイン** に `zagumi.app` → 表示された TXT レコードを Vercel の DNS Records に追加 → **確認**
-3. デモ動画を撮る（画面録画で 2〜3 分、YouTube に **限定公開** でアップロード）。内容: ログイン → `/me/settings` の連携ボタン → Google の同意画面（要求スコープが見える）→ 主催者が稽古枠を作成 → 本人の Google カレンダーに予定が入る → 「今すぐ取り込む」で空き時間が更新される → 「連携を解除」で予定が消える
-4. https://console.cloud.google.com/auth/verification（左メニュー **確認センター**）→ **確認を準備** または **確認のために送信** を押し、フォームに次を記入:
-   - アプリの説明、スコープごとの利用理由（例: `calendar.events`: 稽古の召集をユーザー自身のカレンダーに登録・更新・削除するため。`calendar.freebusy`: 予定ありの時間帯を空き時間判定に使うため。内容は取得しない）
-   - デモ動画の URL
-   - 「Google API サービスのユーザーデータに関するポリシー（限定的使用の要件を含む）に準拠」への同意
-5. **送信**。Google からメールで質問が来たら返信する（通常 2〜6 週間）
-6. 承認後、**対象** 画面で **本番環境に公開** を押す。以後テストユーザー制限と 7 日失効が無くなる
+申請するのは「ブランドの確認」（同意画面にアプリ名 ZAGUMI を出すため）と「機密性の高いスコープの確認」（`calendar.events`・`calendar.freebusy`）の 2 つ。確認センターから一緒に送る。2026-12-13 時点で Web 検索から確かめた要件で、Google の公式ページは Claude の環境から直接開けなかった。送信前に確認センターの画面の案内を優先する。
+
+**事前に知っておくこと**
+- ブランドの確認が済むまで、Google の画面には「ZAGUMI」ではなく `whpbuqtnynhxejpbplpe.supabase.co` が表示される（Supabase の戻り先がこのドメインのため）
+- 承認済みドメインには、自分が所有を証明できるドメインだけを残す。`supabase.co` が入っていると、アプリ名がトップページと一致しないなどの理由で却下された例がある。リダイレクト URI（F-3 の 4）には残したままでよい
+- 却下が続く場合の代わりの方法は、Supabase のカスタムドメイン（例: `auth.zagumi.app`。有料のアドオン。料金は Supabase の公式サイトで確認する）で戻り先を自分のドメインにすること
+
+**手順**
+1. ドメインの所有権を確認する: https://search.google.com/search-console を、Google Cloud のプロジェクト `zagumi` のオーナーと同じ Google アカウントで開く → 左上のプロパティ選択 → **プロパティを追加** → 左の **ドメイン** に `zagumi.app` → **続行** → 表示された TXT レコード（`google-site-verification=...`）をコピー
+2. Vercel → チームの **Domains** → `zagumi.app` → **DNS Records** に、Type `TXT`、Name は空欄（@）、Value に 1 でコピーした値を入れて **Add**。Search Console に戻り **確認**（反映に数分〜数時間かかることがある）
+3. https://console.cloud.google.com/auth/branding（プロジェクト `zagumi`）で次を確かめて **保存**
+   - アプリ名 `ZAGUMI`、ホームページ `https://zagumi.app/`、プライバシーポリシー `https://zagumi.app/privacy`、利用規約 `https://zagumi.app/terms`
+   - 承認済みドメインが `zagumi.app` だけになっていること（`whpbuqtnynhxejpbplpe.supabase.co` があれば、欄の文字を消してから右のごみ箱を押す）
+4. 外部から確かめる: シークレットウィンドウで `https://zagumi.app/` を開き、ログインなしで「ZAGUMI」の名前とサービスの説明、フッターのプライバシーポリシーへのリンクが見えること。`https://zagumi.app/privacy` の 5 項「Google ユーザーデータの取り扱い」に限定的使用の記載があること
+5. デモ動画を撮る（2〜3 分。画面録画）。英語の説明字幕かナレーションを付けると審査で伝わりやすい
+   - アドレスバーに `schedule.zagumi.app` が見える状態で「Google でログイン」→ Google の画面 → ログイン
+   - `/me/settings` →「Google カレンダーと連携する」→ Google の同意画面（アプリ名とスコープが読める状態）→ 許可
+   - 主催者として稽古の予定を作る → 召集された本人の Google カレンダーに予定が入る（`calendar.events` の用途）
+   - `/me` で「今すぐ取り込む」→ Google カレンダーの予定ありの時間が「不可」として入る（`calendar.freebusy` の用途）
+   - 「連携を解除」→ カレンダーから予定が消える
+6. 動画を YouTube Studio にアップロードし、公開設定を **限定公開** にしてリンクをコピー
+7. https://console.cloud.google.com/auth/verification（左メニュー **確認センター**）→ **確認を準備**（または **確認のために送信**）を押し、フォームに記入
+   - スコープごとの理由（英語で書く）:
+     - `calendar.events`: "ZAGUMI registers, updates and deletes rehearsal and performance events in the user's own Google Calendar when the user is called to them. It does not read or modify any other events."
+     - `calendar.freebusy`: "ZAGUMI reads only busy time ranges to mark the user as unavailable in the schedule. It does not read event titles, locations or attendees."
+     - 狭いスコープで足りない理由: "calendar.events is the narrowest scope that allows creating events. calendar.freebusy returns only busy ranges without event details."
+   - デモ動画の URL（6 のリンク）
+   - 「Google API サービスのユーザーデータに関するポリシー（限定的使用の要件を含む）に準拠」に同意のチェック
+8. **送信**。Google から support のアドレス（F-2 で入れたもの）にメールで質問が来たら返信する。目安は、ブランドの確認が数営業日、機密性の高いスコープの確認が 3〜5 営業日。追加の質問があると数週間かかる
+9. 承認後、https://console.cloud.google.com/auth/audience の **アプリを公開**（本番環境に公開）を押す。以後はテストユーザーの制限と 7 日での連携切れがなくなる。続けて手順 I（`ORG_CREATION_OPEN=true` など）へ
 
 ---
 
