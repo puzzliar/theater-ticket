@@ -7,6 +7,7 @@
 - デプロイ手順: [docs/DEPLOY.md](docs/DEPLOY.md)
 - 予算・収支管理 / 経費精算: [docs/budget.md](docs/budget.md)
 - 座組精算: [docs/zagumi-settlement.md](docs/zagumi-settlement.md)
+- 座組物販: [docs/zagumi-merch.md](docs/zagumi-merch.md)
 
 ## 技術スタック
 
@@ -29,6 +30,9 @@
 | `/expenses` | キャスト・スタッフ | 立替経費の申請(領収書添付は任意) |
 | `/admin/e/[eventId]/zagumi` | 主催 | 座組精算: メンバー別にギャラ・源泉・立替・キャスト代払いを差し引きし精算書を確定→精算完了・CSV |
 | `/settlements` | キャスト・スタッフ | 自分の精算書の閲覧・印刷 |
+| `/e/[eventId]/merch` `/merch/[token]` | 購入者 | グッズ事前購入(オンライン決済・当日受け取り)・引換用QR |
+| `/admin/e/[eventId]/merch` | 主催 | 座組物販: 商品・在庫・物販バック設定、売上・キャスト別物販バック(座組精算・予算に自動連動)・注文管理・CSV |
+| `/reception/merch/[eventId]` | 受付 | 当日物販レジ(現金)・事前物販の受け渡し・レジ締め |
 
 ## 開発
 

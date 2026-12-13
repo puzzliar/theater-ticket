@@ -55,7 +55,7 @@ export default async function ZagumiPage({ params }: { params: Promise<{ eventId
           </p>
           <h1 className="text-2xl font-bold">座組精算</h1>
           <p className="mt-1 text-sm text-neutral-400">
-            キャスト・スタッフごとに「報酬(固定ギャラ+チケットバック+調整) − 源泉徴収 + 立替経費 − 控除(キャスト代払い等)」を差し引きして精算書を作ります。
+            キャスト・スタッフごとに「報酬(固定ギャラ+チケットバック+物販バック+調整) − 源泉徴収 + 立替経費 − 控除(キャスト代払い等)」を差し引きして精算書を作ります。物販バックは<Link href={`/admin/e/${eventId}/merch`} className="text-amber-400 hover:underline">座組物販</Link>の確定売上から自動計算されます。
           </p>
         </div>
         <a href={`/admin/e/${eventId}/zagumi/export`} className="text-sm text-amber-400 hover:underline">
@@ -326,7 +326,7 @@ function MemberCard({
                     <option key={k} value={k}>{ADJUSTMENT_KIND_HINT[k]}</option>
                   ))}
                 </select>
-                <input name="label" required placeholder="項目名(例: 物販バック)" className={inputCls} />
+                <input name="label" required placeholder="項目名(例: 稽古手当)" className={inputCls} />
                 <input name="amount" required inputMode="numeric" placeholder="金額(円)" className={inputCls} />
                 <input name="note" placeholder="メモ(任意)" className={inputCls} />
                 <div className="sm:col-span-2">

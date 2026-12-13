@@ -1,6 +1,7 @@
 import "server-only";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { calcGuarantee, type SoldUnit } from "@/lib/guarantee";
+import { loadMerchBackByCast } from "@/lib/merch-server";
 import {
   summarizeBudget,
   type ActualEntry,
@@ -9,8 +10,30 @@ import {
   type BudgetSummary,
 } from "@/lib/budget";
 
-// チケット領域からの連動値(確定売上・キャストギャラ見込み)。admin画面の売上サマリと同じ基準。
+// 物販の連動値(確定売上・物販バック)。座組物販画面と同じ基準(有効かつ支払済み)
+async function loadMerchActuals(eventId: string): Promise<{ merch_sales: number; merch_back: number }> {
+  const [{ data: orders }, backByCast] = await Promise.all([
+    supabaseAdmin()
+      .from("tk_merch_orders")
+      .select("total")
+      .eq("event_id", eventId)
+      .eq("status", "active")
+      .eq("payment_status", "paid"),
+    loadMerchBackByCast(eventId),
+  ]);
+  let back = 0;
+  for (const b of backByCast.values()) back += b.amount;
+  return { merch_sales: (orders ?? []).reduce((s, o) => s + o.total, 0), merch_back: back };
+}
+
+// チケット領域・物販からの連動値。admin画面の売上サマリと同じ基準。
 export async function loadAutoActuals(eventId: string): Promise<AutoActuals> {
+  const merch = await loadMerchActuals(eventId);
+  return { ...(await loadTicketActuals(eventId)), ...merch };
+}
+
+// チケット領域からの連動値(確定売上・キャストギャラ見込み)
+async function loadTicketActuals(eventId: string): Promise<{ ticket_sales: number; cast_guarantee: number }> {
   const admin = supabaseAdmin();
   const { data: stages } = await admin.from("tk_stages").select("id").eq("event_id", eventId);
   const stageIds = (stages ?? []).map((s) => s.id);
