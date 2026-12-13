@@ -75,6 +75,12 @@ export default async function AdminEventPage({ params }: { params: Promise<{ eve
         </div>
         <div className="flex items-center gap-2">
           <Link
+            href={`/admin/e/${eventId}/zagumi`}
+            className="rounded-lg border border-line-strong px-4 py-2 text-sm hover:border-accent/50"
+          >
+            座組精算
+          </Link>
+          <Link
             href={`/admin/e/${eventId}/budget`}
             className="rounded-lg border border-line-strong px-4 py-2 text-sm hover:border-accent/50"
           >

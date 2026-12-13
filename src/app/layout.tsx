@@ -24,10 +24,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" />
       </head>
-      <body className="min-h-screen bg-bg text-fg antialiased">
+      <body className="min-h-screen bg-bg text-fg antialiased print:bg-white">
         {IS_BRAND ? <BrandTopBar /> : IS_REHEARSAL ? <RehearsalTopBar /> : <TicketTopBar />}
         <main className={IS_REHEARSAL || IS_BRAND ? "" : "mx-auto max-w-4xl px-4 py-8"}>{children}</main>
-        <footer className="mx-auto max-w-7xl space-x-4 px-4 py-10 text-center text-xs text-dim">
+        <footer className="mx-auto max-w-7xl space-x-4 px-4 py-10 text-center text-xs text-dim print:hidden">
           <span>© PUZZLIAR</span>
           {(IS_REHEARSAL || IS_BRAND) && <Link href="/terms" className="hover:text-fg">利用規約</Link>}
           <Link href="/privacy" className="hover:text-fg">プライバシーポリシー</Link>
@@ -39,7 +39,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
 function BrandTopBar() {
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-bg/80 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-line bg-bg/80 backdrop-blur print:hidden">
       <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
         <Link href="/" aria-label="ZAGUMI" className="flex items-center">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -53,7 +53,7 @@ function BrandTopBar() {
 
 function TicketTopBar() {
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-bg/80 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-line bg-bg/80 backdrop-blur print:hidden">
       <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-3">
         <Link href="/" aria-label="ZAGUMIチケット" className="flex items-center">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -72,7 +72,7 @@ async function RehearsalTopBar() {
   const mode = await getMode(session);
   const initial = (session?.profile.display_name ?? "?").slice(0, 1);
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-bg/80 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-line bg-bg/80 backdrop-blur print:hidden">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3">
         <Link href={session ? modeHome(mode) : "/"} aria-label={APP_NAME} className="flex items-center">
           {/* eslint-disable-next-line @next/next/no-img-element */}
