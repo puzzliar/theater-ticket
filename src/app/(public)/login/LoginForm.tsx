@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { supabaseBrowser } from "@/lib/supabase/client";
+import { GOOGLE_LOGIN_DISABLED_TEXT, isGoogleLoginEnabled } from "@/lib/supabase/google-login";
 import { HOME_AFTER_LOGIN, IS_REHEARSAL } from "@/lib/app";
 
 const ERROR_TEXT: Record<string, string> = {
@@ -42,6 +43,12 @@ export default function LoginForm() {
 
   async function google() {
     setBusy(true);
+    setError(null);
+    if ((await isGoogleLoginEnabled()) === false) {
+      setError(GOOGLE_LOGIN_DISABLED_TEXT);
+      setBusy(false);
+      return;
+    }
     const { error } = await supabaseBrowser().auth.signInWithOAuth({
       provider: "google",
       options: { redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}` },
