@@ -7,6 +7,7 @@
 - デプロイ手順: [docs/DEPLOY.md](docs/DEPLOY.md)
 - 予算・収支管理 / 経費精算: [docs/budget.md](docs/budget.md)
 - 座組精算: [docs/zagumi-settlement.md](docs/zagumi-settlement.md)
+- ZAGUMI 契約(要件定義・ドラフト): [docs/zagumi-contract-requirements.md](docs/zagumi-contract-requirements.md)
 
 ## 技術スタック
 
