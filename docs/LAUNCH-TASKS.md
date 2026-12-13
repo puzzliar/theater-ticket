@@ -37,7 +37,7 @@
 ZAGUMIスケジュール・ZAGUMIシフト・ブランドのトップ（ルート）を別サービスとして配信するため、Vercel プロジェクトは `zagumi-schedule` `zagumi-shift` `zagumi-brand` の 3 つ（チケットは既存の `theater-ticket`）。どれも同じリポジトリで、`NEXT_PUBLIC_APP` と `NEXT_PUBLIC_SITE_URL`、`EMAIL_FROM` だけが異なる。**プロジェクト作成・非秘密の環境変数・ドメイン接続は Claude が Vercel API で行う**。あなたが入れるのは秘密の値（Supabase の service_role キー、Resend の API キー、Google / LINE の秘密）だけ。
 
 - [x] **2-1** `zagumi-schedule` `zagumi-shift` `zagumi-brand` プロジェクトの作成（Claude が API で実施。GitHub `puzzliar/theater-ticket` の `main` に連動）
-- [ ] **2-2** 秘密の環境変数を 3 プロジェクトに登録: `SUPABASE_SERVICE_ROLE_KEY`（Supabase → Settings → API）、`RESEND_API_KEY`（ステップ 4）。非秘密の変数（`NEXT_PUBLIC_APP`、`NEXT_PUBLIC_BRAND_DOMAIN=zagumi.app`、`NEXT_PUBLIC_SITE_URL`、Supabase URL / anon、`EMAIL_FROM`、`ORG_CREATION_OPEN` など）と `CRON_SECRET` / `GOOGLE_TOKEN_KEY` は Claude が登録済み。**既存の `theater-ticket` には `NEXT_PUBLIC_APP` を入れない**（`NEXT_PUBLIC_BRAND_DOMAIN` と `NEXT_PUBLIC_SITE_URL=https://ticket.zagumi.app` は入れる）
+- [ ] **2-2** 秘密の環境変数を登録: `SUPABASE_SERVICE_ROLE_KEY`（Supabase `zagumi` → Project Settings → API Keys の service_role）を **zagumi-schedule・zagumi-shift・theater-ticket の 3 つ**に（theater-ticket は旧プロジェクトのキーが入っているので差し替え）、`RESEND_API_KEY`（ステップ 4）。非秘密の変数（`NEXT_PUBLIC_APP`、`NEXT_PUBLIC_BRAND_DOMAIN=zagumi.app`、`NEXT_PUBLIC_SITE_URL`、Supabase URL / anon、`EMAIL_FROM`、`ORG_CREATION_OPEN` など）と `CRON_SECRET` / `GOOGLE_TOKEN_KEY` は Claude が登録済み。**既存の `theater-ticket` には `NEXT_PUBLIC_APP` を入れない**（`NEXT_PUBLIC_BRAND_DOMAIN` と `NEXT_PUBLIC_SITE_URL=https://ticket.zagumi.app` は入れる）
 - [x] **2-3** `CRON_SECRET` と `GOOGLE_TOKEN_KEY` の生成と登録（Claude が実施。値は Vercel → Settings → Environment Variables で確認）
 - [x] **2-4** `zagumi.app` `www.zagumi.app`（→ zagumi.app に転送）`schedule.zagumi.app` `shift.zagumi.app` `ticket.zagumi.app` を各プロジェクトに接続済み（2026-12-13）。theater-ticket の `NEXT_PUBLIC_SITE_URL` も `https://ticket.zagumi.app` に変更済み
 - [ ] **2-5** 4 つのトップページを確認: `https://zagumi.app/`（ブランド）、`https://schedule.zagumi.app/`（「今日、どこに行けばいいか。」）、`https://shift.zagumi.app/`（「この回、誰が入れるか。」）、`https://ticket.zagumi.app/`（公演一覧）
@@ -45,7 +45,7 @@ ZAGUMIスケジュール・ZAGUMIシフト・ブランドのトップ（ルー�
 
 ## ステップ 3. Supabase Auth（手順書 B）
 
-ダッシュボード: https://supabase.com/dashboard/project/wiqnmebudaadwqdaxwko
+ダッシュボード: https://supabase.com/dashboard/project/whpbuqtnynhxejpbplpe（プロジェクト `zagumi`。2026-12-13 に新設し、全マイグレーション適用済み。Vercel 4 プロジェクトの URL / anon キーは差し替え済み）
 
 - [ ] **3-1** Authentication → URL Configuration: Site URL `https://schedule.zagumi.app`、Redirect URLs に `https://schedule.zagumi.app/auth/callback`、`https://schedule.zagumi.app/**`、`https://shift.zagumi.app/auth/callback`、`https://shift.zagumi.app/**`、`https://ticket.zagumi.app/**` を追加（B-1）
 - [ ] **3-2** Authentication → Providers → Google が ON であることを確認（B-2）

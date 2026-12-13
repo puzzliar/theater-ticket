@@ -28,7 +28,7 @@ ZAGUMIスケジュールとチケット販売は**共通アカウント（同じ
 
 - Vercel チーム `puzzliar's projects` にログインできること（`zagumi.app` は Vercel で購入し DNS も Vercel 管理なので、DNS 管理画面は不要）
 - GitHub `puzzliar/theater-ticket` の書き込み権限
-- Vercel、Supabase（プロジェクト `wiqnmebudaadwqdaxwko`）へのログイン
+- Vercel、Supabase（プロジェクト `zagumi` ＝ `whpbuqtnynhxejpbplpe`、東京リージョン。2026-12-13 にレガシーの puzzliar's Project から分離し、`supabase/migrations/` を順に適用して作成）へのログイン
 - Google アカウント（Google Cloud 用）、LINE アカウント（LINE Developers 用）
 - ターミナル（Mac なら「ターミナル」、Windows なら PowerShell）。`npx` が使える Node.js が入っていること
 
@@ -112,7 +112,7 @@ ZAGUMIスケジュールとチケット販売は**共通アカウント（同じ
 |---|---|---|
 | `NEXT_PUBLIC_APP` | `rehearsal` | **ZAGUMIスケジュールプロジェクトのみ**。これで `/` がZAGUMIスケジュールのトップページになり、チケット機能は提供されなくなる |
 | `NEXT_PUBLIC_BRAND_DOMAIN` | `zagumi.app` | 全プロジェクト共通。各サービスの URL（`schedule.` `shift.` `ticket.` のサブドメイン）がこれから決まる |
-| `NEXT_PUBLIC_SUPABASE_URL` | `https://wiqnmebudaadwqdaxwko.supabase.co` | チケットと同じ（共通アカウント） |
+| `NEXT_PUBLIC_SUPABASE_URL` | `https://whpbuqtnynhxejpbplpe.supabase.co` | チケットと同じ（共通アカウント） |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | B-0 で確認する `anon` キー | チケットと同じ |
 | `SUPABASE_SERVICE_ROLE_KEY` | B-0 で確認する `service_role` キー | チケットと同じ。**秘匿** |
 | `NEXT_PUBLIC_SITE_URL` | `https://schedule.zagumi.app` | **末尾に `/` を付けない** |
@@ -172,13 +172,13 @@ Windows で `openssl` が無い場合は PowerShell で:
 
 ### B-0. API キーの場所（A-3 で使う）
 
-1. https://supabase.com/dashboard/project/wiqnmebudaadwqdaxwko を開く（ログインを求められたら Supabase アカウントでログイン）
+1. https://supabase.com/dashboard/project/whpbuqtnynhxejpbplpe を開く（ログインを求められたら Supabase アカウントでログイン）
 2. 左メニュー最下部の歯車 **Project Settings** → **API Keys**
 3. **Legacy API Keys** タブに `anon` `public` と `service_role` `secret` がある。それぞれ右の **Copy** ボタンでコピー（`service_role` は **Reveal** を押してから）
 
 ### B-1. URL 設定（最重要）
 
-1. https://supabase.com/dashboard/project/wiqnmebudaadwqdaxwko/auth/url-configuration を開く（左メニュー **Authentication** → **URL Configuration** でも同じ）
+1. https://supabase.com/dashboard/project/whpbuqtnynhxejpbplpe/auth/url-configuration を開く（左メニュー **Authentication** → **URL Configuration** でも同じ）
 2. **Site URL** の欄を `https://schedule.zagumi.app` に書き換え → **Save**（メールのリンクが既定で向く先。ZAGUMIスケジュールを指定する）
 3. **Redirect URLs** の **Add URL** を押し、次を 1 つずつ追加して **Save**:
    - `https://schedule.zagumi.app/auth/callback`
@@ -191,15 +191,15 @@ Windows で `openssl` が無い場合は PowerShell で:
 
 ### B-2. Google ログインの確認（設定済みのはず）
 
-1. https://supabase.com/dashboard/project/wiqnmebudaadwqdaxwko/auth/providers を開く
+1. https://supabase.com/dashboard/project/whpbuqtnynhxejpbplpe/auth/providers を開く
 2. 一覧の **Google** をクリックして展開。**Enable Sign in with Google** が ON、**Client ID** と **Client Secret** が入っていることを確認
-3. 同じ画面に表示される **Callback URL (for OAuth)**（`https://wiqnmebudaadwqdaxwko.supabase.co/auth/v1/callback`）を控えておく。F-3 で Google 側のクライアントの「承認済みのリダイレクト URI」に含まれている必要がある
+3. 同じ画面に表示される **Callback URL (for OAuth)**（`https://whpbuqtnynhxejpbplpe.supabase.co/auth/v1/callback`）を控えておく。F-3 で Google 側のクライアントの「承認済みのリダイレクト URI」に含まれている必要がある
 
 ### B-2b. Google アカウントの追加（Manual linking）を有効にする
 
 設定画面の「Google アカウントを追加」（1 つの ZAGUMIアカウントに複数の Google アカウントでログインできるようにする機能）に必要。
 
-1. https://supabase.com/dashboard/project/wiqnmebudaadwqdaxwko/auth/providers を開き、ページ上部の **Settings** タブ（Authentication → Settings）へ
+1. https://supabase.com/dashboard/project/whpbuqtnynhxejpbplpe/auth/providers を開き、ページ上部の **Settings** タブ（Authentication → Settings）へ
 2. **Allow manual linking**（「Manual linking」）のトグルを **ON** にして **Save**
 3. 確認: ログイン後 `/me/settings` の「ログインに使うアカウント」で **Google アカウントを追加** を押し、別の Google アカウントを選ぶと一覧に 2 つ目が並ぶ。OFF のままだと「この環境ではアカウントの追加が有効になっていません」と表示される
 
@@ -212,7 +212,7 @@ Windows で `openssl` が無い場合は PowerShell で:
 
 ### B-4. メールテンプレート（任意）
 
-1. https://supabase.com/dashboard/project/wiqnmebudaadwqdaxwko/auth/templates を開く
+1. https://supabase.com/dashboard/project/whpbuqtnynhxejpbplpe/auth/templates を開く
 2. **Confirm signup** タブ → **Subject heading** を `【PUZZLIAR】メールアドレスの確認` に変更。本文は `{{ .ConfirmationURL }}` が残っていればよい → **Save**
 3. 必要なら **Reset password** も同様に日本語化
 
@@ -220,7 +220,7 @@ Windows で `openssl` が無い場合は PowerShell で:
 
 Supabase 標準のメール送信は 1 時間あたり数通しか送れないため、C を終えてから設定する。
 
-1. https://supabase.com/dashboard/project/wiqnmebudaadwqdaxwko/auth/smtp を開く（左メニュー **Authentication** → **Emails** → **SMTP Settings**）
+1. https://supabase.com/dashboard/project/whpbuqtnynhxejpbplpe/auth/smtp を開く（左メニュー **Authentication** → **Emails** → **SMTP Settings**）
 2. **Enable Custom SMTP** を **ON**
 3. 次を入力して **Save**:
 
@@ -233,7 +233,7 @@ Supabase 標準のメール送信は 1 時間あたり数通しか送れない�
 | Username | `resend` |
 | Password | C-3 で作った Resend の API キー |
 
-4. **Authentication → Rate Limits**（https://supabase.com/dashboard/project/wiqnmebudaadwqdaxwko/auth/rate-limits）を開き、**Rate limit for sending emails** を `100`（1 時間あたり）程度に上げて **Save**。既定は 30 人/時
+4. **Authentication → Rate Limits**（https://supabase.com/dashboard/project/whpbuqtnynhxejpbplpe/auth/rate-limits）を開き、**Rate limit for sending emails** を `100`（1 時間あたり）程度に上げて **Save**。既定は 30 人/時
 
 ### B-6. 確認
 
@@ -362,7 +362,7 @@ abc...（長い文字列）
 3. **承認済みの JavaScript 生成元** → **URI を追加** → `https://schedule.zagumi.app`
 4. **承認済みのリダイレクト URI** → **URI を追加** で次を追加:
    - `https://schedule.zagumi.app/api/google/callback`
-   - `https://wiqnmebudaadwqdaxwko.supabase.co/auth/v1/callback`（B-2 で控えたもの。Supabase の Google ログインと同じクライアントを使う場合）
+   - `https://whpbuqtnynhxejpbplpe.supabase.co/auth/v1/callback`（B-2 で控えたもの。Supabase の Google ログインと同じクライアントを使う場合）
 5. **作成** → ダイアログに **クライアント ID** と **クライアント シークレット** が表示される。両方コピー（シークレットは後から **クライアント** 一覧の該当行をクリックしても確認できる）
 6. Vercel（A-3）に `GOOGLE_CLIENT_ID`、`GOOGLE_CLIENT_SECRET`、`GOOGLE_TOKEN_KEY`（A-4 で作った 2 つ目のランダム文字列）を登録し、A-6 の手順で Redeploy
 7. Supabase の Google ログインを別クライアントで動かしている場合はそのまま。同じにしたい場合は B-2 の画面で Client ID / Secret をこのクライアントの値に差し替えて **Save**
@@ -473,7 +473,7 @@ abc...（長い文字列）
 
 **方法 2: Supabase pg_cron（cron-job.org を使わない場合）**
 
-1. https://supabase.com/dashboard/project/wiqnmebudaadwqdaxwko/sql/new を開く（左メニュー **SQL Editor** → **New query**）
+1. https://supabase.com/dashboard/project/whpbuqtnynhxejpbplpe/sql/new を開く（左メニュー **SQL Editor** → **New query**）
 2. 次を貼り付け、`schedule.zagumi.app` と `<CRON_SECRET>` を置き換えて右下 **Run**:
 
 ```sql
@@ -589,7 +589,7 @@ update core_profiles set is_platform_admin = true where email = '<メールア�
 ### J-1. 見るところ
 
 - **アプリのエラー**: Vercel プロジェクト → 上部タブ **Logs** → 検索欄に `google sync failed` / `webpush failed` / `LINE API error` / `line webhook failed`。単発なら無視。同じ人で繰り返すなら本人に連携の再設定を案内
-- **セキュリティ診断**: https://supabase.com/dashboard/project/wiqnmebudaadwqdaxwko/database/security-advisor を月 1 回。新しい ERROR が出ていないこと
+- **セキュリティ診断**: https://supabase.com/dashboard/project/whpbuqtnynhxejpbplpe/database/security-advisor を月 1 回。新しい ERROR が出ていないこと
 - **LINE 無料枠の消費**: Supabase SQL Editor で
 
 ```sql
@@ -650,7 +650,7 @@ where channel = 'line' and sent_at >= date_trunc('month', now() at time zone 'As
 |---|---|---|
 | Supabase | Authentication → URL Configuration → Site URL | `https://schedule.zagumi.app` |
 | Supabase | 同 → Redirect URLs | `https://schedule.zagumi.app/auth/callback`、`https://schedule.zagumi.app/**`、`https://shift.zagumi.app/auth/callback`、`https://shift.zagumi.app/**`、`https://ticket.zagumi.app/auth/callback`、`https://ticket.zagumi.app/**` |
-| Google Cloud | クライアント → 承認済みのリダイレクト URI | `https://schedule.zagumi.app/api/google/callback`、`https://shift.zagumi.app/api/google/callback`、`https://wiqnmebudaadwqdaxwko.supabase.co/auth/v1/callback` |
+| Google Cloud | クライアント → 承認済みのリダイレクト URI | `https://schedule.zagumi.app/api/google/callback`、`https://shift.zagumi.app/api/google/callback`、`https://whpbuqtnynhxejpbplpe.supabase.co/auth/v1/callback` |
 | Google Cloud | ブランディング → ホームページ／プライバシー／規約 | `https://schedule.zagumi.app/`、`/privacy`、`/terms` |
 | LINE Developers | Messaging API 設定 → Webhook URL | `https://schedule.zagumi.app/api/line/webhook`（シフト用チャネルは `https://shift.zagumi.app/api/line/webhook`） |
 | LINE Developers | LINE ログイン設定 → コールバック URL | `https://schedule.zagumi.app/auth/line/callback` |
