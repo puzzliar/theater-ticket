@@ -117,7 +117,7 @@ ZAGUMIスケジュール・ZAGUMIシフト・ブランドのトップ（ルー�
 
 コードはこのリポジトリに入っている（`NEXT_PUBLIC_APP=pay`。仕様は `docs/pay.md`）。公開前に次を行う。
 
-- [ ] **P-1** Supabase `zagumi` にマイグレーション `supabase/migrations/20261214010000_pay_service.sql` を適用する（`py_` テーブル 6 つと非公開バケット `py-receipts` を作り、空の旧 `tk_budget_items` / `tk_expense_claims` / `tk_actual_entries` を削除する。Claude に依頼可）
+- [x] **P-1** Supabase `zagumi` にマイグレーション `pay_service` と `pay_fk_indexes` を適用済み（2026-12-13。`py_` テーブル 6 つと非公開バケット `py-receipts` を作り、空の旧 `tk_budget_items` / `tk_expense_claims` / `tk_actual_entries` を削除した）
 - [ ] **P-2** 旧バケット `tk-receipts`（空）を Storage から削除する
 - [ ] **P-3** Vercel に `zagumi-pay` プロジェクトを作る（同じリポジトリの `main`）。環境変数は他のプロジェクトと同じで、`NEXT_PUBLIC_APP=pay`、`NEXT_PUBLIC_SITE_URL=https://pay.zagumi.app`、`NEXT_PUBLIC_BRAND_DOMAIN=zagumi.app`、Supabase の URL / anon / service_role。`pay.zagumi.app` を接続する
 - [ ] **P-4** Supabase Auth → URL Configuration の Redirect URLs に `https://pay.zagumi.app/auth/callback` と `https://pay.zagumi.app/**` を追加する
