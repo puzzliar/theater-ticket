@@ -14,7 +14,7 @@
 
 | 変数 | 値 | 備考 |
 |---|---|---|
-| `NEXT_PUBLIC_SUPABASE_URL` | `https://wiqnmebudaadwqdaxwko.supabase.co` | 共有Supabase(puzzliar's Project) |
+| `NEXT_PUBLIC_SUPABASE_URL` | `https://whpbuqtnynhxejpbplpe.supabase.co` | Supabase プロジェクト `zagumi`(東京。ZAGUMI 全サービス共通) |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase Dashboard → Settings → API Keys → `anon` `public` | 公開可のキー |
 | `SUPABASE_SERVICE_ROLE_KEY` | 同画面の `service_role` | **秘匿**。サーバー専用 |
 | `NEXT_PUBLIC_SITE_URL` | `https://ticket.zagumi.app` | |
@@ -71,7 +71,7 @@
 
 ## 運用メモ
 
-- **DB**: 共有Supabaseプロジェクト(`wiqnmebudaadwqdaxwko`)に `tk_` プレフィックスで同居(物販システムと同一基盤・共通Auth方針)
+- **DB**: Supabase プロジェクト `zagumi`(`whpbuqtnynhxejpbplpe`)に `tk_` プレフィックスで同居(スケジュール・シフトと同一基盤・共通Auth方針)
 - **契約ビュー**: 事前物販OSは `tk_ticket_sales_by_cast_v1` のみ参照可(ギャラ合算連携用)
 - **リマインドメール**: `/api/cron/send-reminders` を10分毎に叩くと開演55〜75分前の注文にQRページURLを送付する(`RESEND_API_KEY` 設定時のみ)。VercelのHobbyプランはCronが1日1回までのため、Supabaseのpg_cron(pg_net)または外部Cronサービスから呼び出す(Resend設定時にあわせてセットアップする)
 - **期限切れ仮押さえ**: ページアクセス時に随時クリーンアップ(35分で失効)
