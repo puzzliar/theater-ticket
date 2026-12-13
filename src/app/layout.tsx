@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import "./globals.css";
-import { APP_DESCRIPTION, APP_ICON, APP_LOGO, APP_NAME, IS_BRAND, IS_REHEARSAL } from "@/lib/app";
+import { APP_DESCRIPTION, APP_ICON, APP_LOGO, APP_NAME, BRAND_HOME_URL, IS_BRAND, IS_REHEARSAL, SCHEDULE_SITE_URL } from "@/lib/app";
 import { getSessionUser } from "@/lib/core/session";
 import { getMode, modeHome } from "@/lib/core/mode";
 import ModeSwitch from "@/components/ModeSwitch";
@@ -11,6 +11,21 @@ export const metadata: Metadata = {
   description: APP_DESCRIPTION,
   // サービスごとのタブアイコン(public/favicon.ico はブランド共通のフォールバック)
   icons: { icon: [{ url: APP_ICON, type: "image/svg+xml" }] },
+  // ブランドのトップだけ SNS 共有用の画像を出す(public/brand/lp/og.png。docs/lp-og.mjs で生成)
+  ...(IS_BRAND
+    ? {
+        metadataBase: new URL(BRAND_HOME_URL),
+        openGraph: {
+          type: "website",
+          siteName: "ZAGUMI",
+          title: "ZAGUMI — 座組のことは、ZAGUMI で。",
+          description: APP_DESCRIPTION,
+          locale: "ja_JP",
+          images: [{ url: "/brand/lp/og.png", width: 1200, height: 630, alt: "ZAGUMI 座組のことは、ZAGUMI で。" }],
+        },
+        twitter: { card: "summary_large_image", images: ["/brand/lp/og.png"] },
+      }
+    : {}),
 };
 
 // サービスごとに独立したシェル。ZAGUMIスケジュール・ZAGUMIシフト・ZAGUMIチケットは ZAGUMIアカウントを共有するが相互リンクは置かない
@@ -40,12 +55,19 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 function BrandTopBar() {
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-bg/80 backdrop-blur">
-      <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
+      <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
         <Link href="/" aria-label="ZAGUMI" className="flex items-center">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/brand/zagumi-logo.svg" alt="ZAGUMI" className="h-9 w-auto" />
         </Link>
-        <nav className="text-sm text-muted"><Link href="/#services" className="hover:text-fg">サービス</Link></nav>
+        <nav className="flex items-center gap-1 text-sm text-muted sm:gap-2">
+          {[["/#services", "サービス"], ["/#flow", "使い方"], ["/#account", "アカウント"], ["/#faq", "よくある質問"]].map(([href, label], i) => (
+            <Link key={href} href={href} className={`rounded-lg px-2.5 py-1.5 hover:bg-surface-2 hover:text-fg ${i > 0 ? "hidden md:inline-block" : "hidden sm:inline-block"}`}>{label}</Link>
+          ))}
+          {SCHEDULE_SITE_URL && (
+            <a href={`${SCHEDULE_SITE_URL.replace(/\/$/, "")}/signup`} className="ml-1 whitespace-nowrap rounded-lg bg-accent px-3 py-1.5 font-semibold text-accent-ink hover:bg-accent-hover">無料ではじめる</a>
+          )}
+        </nav>
       </div>
     </header>
   );

@@ -62,3 +62,21 @@
 - フォント: Inter + Noto Sans JP(Google Fonts。未読込時はシステムフォント)
 - レイアウト: ログイン後はサイドバー(デスクトップ)／下部タブ(モバイル)の `src/app/(app)/layout.tsx`。公開ページは `src/app/(public)/layout.tsx`
 - ロゴは墨版(`zagumi-*.svg`)を使う。暗い面に置く場合のみ `-white`
+
+## ブランドのトップ(zagumi.app)の LP
+
+`NEXT_PUBLIC_APP=brand` のデプロイのトップページ。実装は `src/components/BrandLanding.tsx`(ヘッダーは `src/app/layout.tsx` の `BrandTopBar`)。
+
+構成: ヒーロー → 課題(散らばった道具 → ZAGUMI) → サービス(β は大きく、準備中・構想中は小さく) → 公演の流れ(稽古・本番・公演後) → 1 つのアカウント(図) / 2 つのモード → よくある質問 → CTA
+
+| ファイル | 内容 | 生成 |
+|---|---|---|
+| `public/brand/lp/hero.svg` | 円になって座る座組と、予定表・チケット・シフト表・精算書 | `node docs/lp-gen.mjs` |
+| `public/brand/lp/service-*.svg` | サービスごとの画面イメージ(schedule / shift / ticket / goods / pay) | 同上 |
+| `public/brand/lp/modes.svg` | 主催者モードと出演者モードの切り替え | 同上 |
+| `public/brand/lp/og.png` | SNS 共有画像(1200x630)。`layout.tsx` の `openGraph` が brand のときだけ参照 | `node docs/lp-og.mjs`(Playwright が必要。イラストを作り直したら再生成) |
+
+- イラストは文字を入れない(`<img>` では Web フォントが効かないため)。ラベルの入る図(アカウント図・公演の流れ)は `BrandLanding.tsx` に直接 SVG / HTML で描く
+- アカウント図のサービスの位置は上の「サービスごとの琥珀の点」と同じ割り当て。サービスを増やしたら両方を揃える
+- 使う色はロゴの 3 色と画面の配色トークンだけ。動き(ヒーローの浮遊・スクロールで現れる)は `prefers-reduced-motion` で止まる
+- サービスの状態(β / 準備中 / 構想中)と文言は `BrandLanding.tsx` の `SERVICES` が正。公開状況が変わったらここを書き換える
