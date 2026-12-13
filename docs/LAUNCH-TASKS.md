@@ -25,9 +25,8 @@
 
 ## ステップ 1. 決める
 
-- [x] **1-1 ドメイン（決定: `zagumi.app`、2026-11-23）**。`zagumi.jp` `.com` `.net` は他者が取得済みだった。構成はルート `zagumi.app`＝ブランドのトップ、`schedule.zagumi.app`＝ZAGUMIスケジュール、`shift.zagumi.app`＝ZAGUMIシフト、`ticket.zagumi.app`＝ZAGUMIチケット。
-  1. **購入（あなた）**: https://vercel.com/puzzliars-projects/~/domains → **Buy** → `zagumi.app`（初年度 $9.99、更新 $15/年、Auto-renew ON）→ 連絡先を入力 → **Purchase**（GO-LIVE A-0）
-  1b. 購入後は Claude に伝える。Vercel API で `zagumi.app` / `www.` / `schedule.` / `shift.` / `ticket.` を各プロジェクトに接続し、DNS と環境変数を登録する
+- [x] **1-1 ドメイン（決定: `zagumi.app`、2026-11-23。取得済み 2026-12-13、Vercel Pro の初年度無料特典）**。`zagumi.jp` `.com` `.net` は他者が取得済みだった。構成はルート `zagumi.app`＝ブランドのトップ、`schedule.zagumi.app`＝ZAGUMIスケジュール、`shift.zagumi.app`＝ZAGUMIシフト、`ticket.zagumi.app`＝ZAGUMIチケット。
+  1. 購入済み（Vercel レジストラ、Auto-renew ON、更新 $15/年）。`zagumi.app` / `www.` / `schedule.` / `shift.` / `ticket.` は各プロジェクトに接続済み（DNS は Vercel 管理で自動）
   2. J-PlatPat（https://www.j-platpat.inpit.go.jp/）で「ZAGUMI」「座組」を商標検索し、第 42 類（ソフトウェア提供）に同一・類似がないか確認。あれば名称を再検討
   3. 決めたドメインを以降 `schedule.zagumi.app` として使う
 - [ ] **1-2 送信元メールと問い合わせ先**。送信元は `ZAGUMIスケジュール <noreply@zagumi.app>` / `ZAGUMIシフト <noreply@zagumi.app>`（Resend で `zagumi.app` を認証）。問い合わせ先は既存の `support@puzzliar.jp` のまま（新しい受信箱は不要）
@@ -40,7 +39,7 @@ ZAGUMIスケジュール・ZAGUMIシフト・ブランドのトップ（ルー�
 - [x] **2-1** `zagumi-schedule` `zagumi-shift` `zagumi-brand` プロジェクトの作成（Claude が API で実施。GitHub `puzzliar/theater-ticket` の `main` に連動）
 - [ ] **2-2** 秘密の環境変数を 3 プロジェクトに登録: `SUPABASE_SERVICE_ROLE_KEY`（Supabase → Settings → API）、`RESEND_API_KEY`（ステップ 4）。非秘密の変数（`NEXT_PUBLIC_APP`、`NEXT_PUBLIC_BRAND_DOMAIN=zagumi.app`、`NEXT_PUBLIC_SITE_URL`、Supabase URL / anon、`EMAIL_FROM`、`ORG_CREATION_OPEN` など）と `CRON_SECRET` / `GOOGLE_TOKEN_KEY` は Claude が登録済み。**既存の `theater-ticket` には `NEXT_PUBLIC_APP` を入れない**（`NEXT_PUBLIC_BRAND_DOMAIN` と `NEXT_PUBLIC_SITE_URL=https://ticket.zagumi.app` は入れる）
 - [x] **2-3** `CRON_SECRET` と `GOOGLE_TOKEN_KEY` の生成と登録（Claude が実施。値は Vercel → Settings → Environment Variables で確認）
-- [ ] **2-4** ドメイン購入後、Claude が `zagumi.app` `www.zagumi.app` `schedule.zagumi.app` `shift.zagumi.app` `ticket.zagumi.app` を各プロジェクトに接続（DNS は Vercel 管理なので自動）
+- [x] **2-4** `zagumi.app` `www.zagumi.app`（→ zagumi.app に転送）`schedule.zagumi.app` `shift.zagumi.app` `ticket.zagumi.app` を各プロジェクトに接続済み（2026-12-13）。theater-ticket の `NEXT_PUBLIC_SITE_URL` も `https://ticket.zagumi.app` に変更済み
 - [ ] **2-5** 4 つのトップページを確認: `https://zagumi.app/`（ブランド）、`https://schedule.zagumi.app/`（「今日、どこに行けばいいか。」）、`https://shift.zagumi.app/`（「この回、誰が入れるか。」）、`https://ticket.zagumi.app/`（公演一覧）
 - [x] **2-6** 相互転送先は `NEXT_PUBLIC_BRAND_DOMAIN` から自動で決まるので個別設定は不要
 
