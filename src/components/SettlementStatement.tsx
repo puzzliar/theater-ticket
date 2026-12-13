@@ -35,7 +35,7 @@ export default function SettlementStatement({
                   <tr key={`${k}-${i}`}>
                     <td className="py-1 pl-2">
                       {l.label}
-                      {l.detail && <span className="ml-2 text-xs text-dim print:text-dim">{l.detail}</span>}
+                      {l.detail && <span className="ml-2 text-xs text-dim">{l.detail}</span>}
                     </td>
                     <td className="py-1 text-right tabular-nums">
                       {k === "deduction" ? "−" : ""}
@@ -52,7 +52,7 @@ export default function SettlementStatement({
         <tr>
           <td>
             源泉徴収税額
-            <span className="ml-2 text-xs text-dim print:text-dim">
+            <span className="ml-2 text-xs text-dim">
               {withholding ? "報酬合計 × 10.21%(100万円超の部分は20.42%)" : "対象外"}
             </span>
           </td>
@@ -66,9 +66,9 @@ export default function SettlementStatement({
           <td>控除</td>
           <td className="text-right tabular-nums">−{yen(totals.deduction)}</td>
         </tr>
-        <tr className="border-t-2 border-line-strong text-base font-bold print:border-line">
+        <tr className="border-t-2 border-line-strong text-base font-bold">
           <td className="pt-2">{netLabel(totals.net)}</td>
-          <td className={`pt-2 text-right tabular-nums ${totals.net < 0 ? "text-red-700 print:text-accent-ink" : "text-accent-text print:text-accent-ink"}`}>
+          <td className={`pt-2 text-right tabular-nums ${totals.net < 0 ? "text-red-700" : "text-accent-text"}`}>
             {yen(Math.abs(totals.net))}
           </td>
         </tr>

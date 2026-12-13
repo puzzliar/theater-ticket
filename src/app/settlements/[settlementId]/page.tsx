@@ -26,15 +26,15 @@ export default async function SettlementPage({ params }: { params: Promise<{ set
         <PrintButton />
       </div>
 
-      <article className="mx-auto max-w-2xl rounded-xl border border-line bg-surface p-6 print:max-w-none print:border-0 print:bg-white print:p-0 print:text-accent-ink">
+      <article className="mx-auto max-w-2xl rounded-xl border border-line bg-surface p-6 print:max-w-none print:border-0 print:bg-white print:p-0">
         <header className="mb-4 border-b border-line-strong pb-3">
-          <p className="text-xs text-dim print:text-dim">座組精算書</p>
+          <p className="text-xs text-dim">座組精算書</p>
           <h1 className="text-xl font-bold">{s.tk_events?.name}</h1>
           <p className="mt-2 text-lg">
             {s.member_name} 様
-            {s.role_label && <span className="ml-2 text-sm text-muted print:text-dim">({s.role_label})</span>}
+            {s.role_label && <span className="ml-2 text-sm text-muted">({s.role_label})</span>}
           </p>
-          <p className="mt-1 text-xs text-dim print:text-dim">
+          <p className="mt-1 text-xs text-dim">
             {SETTLEMENT_STATUS_LABEL[s.status]} ／ 確定 {fmtDateTime(s.confirmed_at)}
             {s.paid_at && ` ／ 精算完了 ${fmtDateTime(s.paid_at)}`}
             {s.payment_note && ` ／ ${s.payment_note}`}
@@ -43,7 +43,7 @@ export default async function SettlementPage({ params }: { params: Promise<{ set
 
         <SettlementStatement lines={s.lines} totals={totalsFromRow(s)} withholding={s.withholding_tax > 0} />
 
-        <footer className="mt-6 space-y-1 text-xs text-dim print:text-dim">
+        <footer className="mt-6 space-y-1 text-xs text-dim">
           <p>チケットバックは確定時点の扱い売上(支払済み+本精算で相殺するキャスト代払い)と販売時のギャラルールで計算しています。</p>
           <p>内容に相違がある場合は主催までご連絡ください。</p>
         </footer>
