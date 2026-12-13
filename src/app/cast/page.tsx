@@ -42,9 +42,14 @@ export default async function CastPage() {
       <h1 className="text-2xl font-bold">キャストダッシュボード</h1>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-neutral-400">{user.displayName} さん</p>
-        <Link href="/expenses" className="rounded-md border border-neutral-700 px-3 py-1.5 text-sm hover:border-neutral-500">
-          立替経費を申請する
-        </Link>
+        <div className="flex gap-2">
+          <Link href="/settlements" className="rounded-md border border-neutral-700 px-3 py-1.5 text-sm hover:border-neutral-500">
+            精算書を見る
+          </Link>
+          <Link href="/expenses" className="rounded-md border border-neutral-700 px-3 py-1.5 text-sm hover:border-neutral-500">
+            立替経費を申請する
+          </Link>
+        </div>
       </div>
       {sections.length === 0 && (
         <p className="text-neutral-400">出演公演がまだ登録されていません。主催者にお問い合わせください。</p>
