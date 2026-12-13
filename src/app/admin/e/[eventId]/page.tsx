@@ -80,6 +80,12 @@ export default async function AdminEventPage({ params }: { params: Promise<{ eve
         >
           予算・収支
         </Link>
+        <Link
+          href={`/admin/e/${eventId}/zagumi`}
+          className="rounded-md border border-neutral-700 px-4 py-2 text-sm hover:border-neutral-500"
+        >
+          座組精算
+        </Link>
         <form action={togglePublish.bind(null, eventId, !event.is_published)}>
           <button
             className={`rounded-md px-4 py-2 text-sm font-semibold ${event.is_published ? "bg-neutral-700 text-neutral-200" : "bg-emerald-500 text-black hover:bg-emerald-400"}`}

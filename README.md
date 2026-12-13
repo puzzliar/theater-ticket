@@ -6,6 +6,7 @@
 - ドメインモデル・DB設計: [docs/domain-model.md](docs/domain-model.md)
 - デプロイ手順: [docs/DEPLOY.md](docs/DEPLOY.md)
 - 予算・収支管理 / 経費精算: [docs/budget.md](docs/budget.md)
+- 座組精算: [docs/zagumi-settlement.md](docs/zagumi-settlement.md)
 
 ## 技術スタック
 
@@ -26,6 +27,8 @@
 | `/admin/e/[eventId]/budget` | 主催 | 予算・実績・収支予測(チケット売上/ギャラ自動連動)・CSV |
 | `/admin/expenses` | 主催 | 経費申請の承認/却下・精算 |
 | `/expenses` | キャスト・スタッフ | 立替経費の申請(領収書添付は任意) |
+| `/admin/e/[eventId]/zagumi` | 主催 | 座組精算: メンバー別にギャラ・源泉・立替・キャスト代払いを差し引きし精算書を確定→精算完了・CSV |
+| `/settlements` | キャスト・スタッフ | 自分の精算書の閲覧・印刷 |
 
 ## 開発
 

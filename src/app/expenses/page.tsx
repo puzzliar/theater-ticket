@@ -36,6 +36,8 @@ export default async function ExpensesPage() {
       <div>
         <p className="text-sm text-neutral-500">
           <Link href={back} className="hover:text-neutral-300">← ダッシュボード</Link>
+          <span className="mx-2">·</span>
+          <Link href="/settlements" className="hover:text-neutral-300">あなたの精算書</Link>
         </p>
         <h1 className="text-2xl font-bold">経費精算の申請</h1>
         <p className="mt-1 text-sm text-neutral-400">
