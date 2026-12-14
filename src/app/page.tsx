@@ -1,18 +1,24 @@
 import Link from "next/link";
-import { IS_BRAND, IS_REHEARSAL, IS_SHIFT } from "@/lib/app";
+import { redirect } from "next/navigation";
+import { IS_BRAND, IS_PAY, IS_REHEARSAL, IS_SHIFT } from "@/lib/app";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { fmtDateTime } from "@/lib/format";
 import { getSessionUser } from "@/lib/core/session";
 import RehearsalLanding from "@/components/RehearsalLanding";
 import ShiftLanding from "@/components/ShiftLanding";
 import BrandLanding from "@/components/BrandLanding";
+import PayLanding from "@/components/PayLanding";
 import BrandSiteLink from "@/components/BrandSiteLink";
 
 export const dynamic = "force-dynamic";
 
-// トップページはサービスごとに異なる。スケジュール／シフトのデプロイでは独立したサービス紹介、チケットデプロイでは公演一覧
+// トップページはサービスごとに異なる。スケジュール／シフト／精算のデプロイでは独立したサービス紹介(精算はログイン済みならホームへ)、チケットデプロイでは公演一覧
 export default async function HomePage({ searchParams }: { searchParams: Promise<{ deleted?: string }> }) {
   if (IS_BRAND) return <BrandLanding />;
+  if (IS_PAY) {
+    if (await getSessionUser()) redirect("/home");
+    return <PayLanding />;
+  }
   if (IS_REHEARSAL) {
     const sp = await searchParams;
     const me = await getSessionUser();

@@ -40,7 +40,7 @@ export const CHANNEL_LABEL: Record<string, string> = {
   door: "当日券",
 };
 
-// 日本時間の今日(YYYY-MM-DD)。date入力の初期値用
+// 日本時間の今日(YYYY-MM-DD)。date 入力の初期値用
 export function todayJst(): string {
   return new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Tokyo" });
 }

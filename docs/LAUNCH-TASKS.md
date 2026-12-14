@@ -113,6 +113,20 @@ ZAGUMIスケジュール・ZAGUMIシフト・ブランドのトップ（ルー�
 
 ---
 
+## ZAGUMI精算（`pay.zagumi.app`）を公開するとき
+
+コードはこのリポジトリに入っている（`NEXT_PUBLIC_APP=pay`。仕様は `docs/pay.md`）。公開前に次を行う。
+
+- [x] **P-1** Supabase `zagumi` にマイグレーション `pay_service` と `pay_fk_indexes` を適用済み（2026-12-13。`py_` テーブル 6 つと非公開バケット `py-receipts` を作り、空の旧 `tk_budget_items` / `tk_expense_claims` / `tk_actual_entries` を削除した）
+- [ ] **P-2** 旧バケット `tk-receipts`（空）を Storage から削除する
+- [x] **P-3** Vercel に `zagumi-pay` プロジェクトを作成し、`pay.zagumi.app` を接続済み（2026-12-13、Claude が API で実施）。非秘密の環境変数（`NEXT_PUBLIC_APP=pay`、`NEXT_PUBLIC_SITE_URL=https://pay.zagumi.app`、`NEXT_PUBLIC_BRAND_DOMAIN`、Supabase の URL / anon、`EMAIL_FROM`）も登録済み。精算のコードが `main` に入るまでは、「Ignored Build Step」に `grep -q '"pay"' src/lib/app.ts && exit 1 || exit 0` を設定して、精算のコードを含まないコミットのビルドを飛ばしている（`main` に入ったら消してよい）
+- [ ] **P-3b** `zagumi-pay` に秘密の環境変数 `SUPABASE_SERVICE_ROLE_KEY`（Production と Preview。値は他のプロジェクトと同じ）を登録する
+- [ ] **P-4** Supabase Auth → URL Configuration の Redirect URLs に `https://pay.zagumi.app/auth/callback` と `https://pay.zagumi.app/**` を追加する
+- [ ] **P-5** ZAGUMIチケットの売上・チケットバックと連動させる場合は、`theater-ticket` の `TICKET_ORG_ID` を主催する座組の `core_organizations.id` に合わせる（チケットの公演は同じ組織のものしか紐づけられないため）
+- [ ] **P-6** 動作確認: 主催アカウントで予算テンプレートの適用 → 参加者アカウントで経費申請（領収書つき）→ 主催で承認 → 座組精算で参加者を取り込み → 確定 → 参加者で `/settlements` に精算書が出ること → 精算完了で経費が「精算済み」になること
+
+---
+
 ## Claude 側で対応済み・対応可能なもの
 
 **対応済み（2026-11-02 / 11-10）**

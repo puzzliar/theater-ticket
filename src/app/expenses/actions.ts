@@ -2,11 +2,11 @@
 
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
-import { requireRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
-import { ORG_ID } from "@/lib/constants";
-import { EXPENSE_CATEGORIES, RECEIPT_MAX_BYTES, RECEIPT_MIME_TYPES } from "@/lib/budget";
-import { claimableEvents, RECEIPT_BUCKET } from "@/lib/expenses";
+import { getSessionUser } from "@/lib/core/session";
+import { getPayUserOrThrow, listClaimableProductions } from "@/lib/pay/access";
+import { EXPENSE_CATEGORIES, RECEIPT_MAX_BYTES, RECEIPT_MIME_TYPES } from "@/lib/pay/budget";
+import { RECEIPT_BUCKET } from "@/lib/pay/budget-server";
 
 const EXT_BY_MIME: Record<string, string> = {
   "image/jpeg": "jpg",
@@ -17,14 +17,14 @@ const EXT_BY_MIME: Record<string, string> = {
   "application/pdf": "pdf",
 };
 
-// 領収書アップロード用の署名付きURLを発行(ファイル本体はブラウザから直接Storageへ送る)
+// 領収書アップロード用の署名付き URL を発行(ファイル本体はブラウザから直接 Storage へ送る)。
+// パスは <本人の profile id>/<uuid>.<拡張子>。申請時に本人のパスであることを確かめる
 export async function createReceiptUploadUrl(contentType: string, size: number) {
-  const user = await requireRole("admin", "staff", "cast");
-  if (!RECEIPT_MIME_TYPES.includes(contentType)) {
-    return { error: "画像(JPEG/PNG/WebP/HEIC)またはPDFを添付してください" } as const;
-  }
-  if (size > RECEIPT_MAX_BYTES) return { error: "ファイルサイズは10MBまでです" } as const;
-  const path = `${user.userId}/${randomUUID()}.${EXT_BY_MIME[contentType]}`;
+  const user = await getSessionUser();
+  if (!user) return { error: "ログインが必要です" } as const;
+  if (!RECEIPT_MIME_TYPES.includes(contentType)) return { error: "画像(JPEG/PNG/WebP/HEIC)か PDF を添付してください" } as const;
+  if (size > RECEIPT_MAX_BYTES) return { error: "ファイルサイズは 10MB までです" } as const;
+  const path = `${user.id}/${randomUUID()}.${EXT_BY_MIME[contentType]}`;
   const { data, error } = await supabaseAdmin().storage.from(RECEIPT_BUCKET).createSignedUploadUrl(path);
   if (error || !data) return { error: "アップロードの準備に失敗しました" } as const;
   return { path: data.path, token: data.token } as const;
@@ -36,40 +36,34 @@ export interface SubmitClaimState {
 }
 
 export async function submitExpenseClaim(_prev: SubmitClaimState, formData: FormData): Promise<SubmitClaimState> {
-  let user;
-  try {
-    user = await requireRole("admin", "staff", "cast");
-  } catch {
-    return { ok: false, message: "ログインが必要です" };
-  }
+  const user = await getSessionUser();
+  if (!user) return { ok: false, message: "ログインが必要です" };
   const get = (k: string) => String(formData.get(k) ?? "").trim();
-  const eventId = get("event_id");
+  const productionId = get("production_id");
   const category = get("category");
   const description = get("description");
   const payee = get("payee");
   const spentOn = get("spent_on");
-  const amount = Number(get("amount").replace(/[,，¥円]/g, ""));
+  const amount = Number(get("amount").replace(/[,，¥円\s]/g, ""));
   const receiptPath = get("receipt_path") || null;
   const receiptName = get("receipt_name") || null;
 
-  const events = await claimableEvents(user);
-  if (!events.some((e) => e.id === eventId)) return { ok: false, message: "公演を選択してください" };
-  if (!(EXPENSE_CATEGORIES as readonly string[]).includes(category)) {
-    return { ok: false, message: "費目を選択してください" };
-  }
+  const production = (await listClaimableProductions(user.id)).find((p) => p.id === productionId);
+  if (!production) return { ok: false, message: "公演を選んでください" };
+  if (!(EXPENSE_CATEGORIES as readonly string[]).includes(category)) return { ok: false, message: "費目を選んでください" };
   if (!description) return { ok: false, message: "内容(何に使ったか)を入力してください" };
-  if (!Number.isInteger(amount) || amount <= 0) return { ok: false, message: "金額は1円以上の整数で入力してください" };
+  if (!Number.isInteger(amount) || amount <= 0) return { ok: false, message: "金額は 1 円以上の整数で入力してください" };
   if (!/^\d{4}-\d{2}-\d{2}$/.test(spentOn)) return { ok: false, message: "支払日を入力してください" };
-  // 領収書は本人がアップロードしたパスのみ受け付ける
-  if (receiptPath && !receiptPath.startsWith(`${user.userId}/`)) {
+  // 領収書は本人がアップロードしたパスだけを受け付ける
+  if (receiptPath && !new RegExp(`^${user.id}/[0-9a-f-]{36}\\.[a-z]+$`).test(receiptPath)) {
     return { ok: false, message: "領収書ファイルが不正です" };
   }
 
-  const { error } = await supabaseAdmin().from("tk_expense_claims").insert({
-    org_id: ORG_ID,
-    event_id: eventId,
-    claimant_user_id: user.userId,
-    claimant_name: user.displayName || user.email || "",
+  const { error } = await supabaseAdmin().from("py_expense_claims").insert({
+    org_id: production.org_id,
+    production_id: production.id,
+    claimant_profile_id: user.id,
+    claimant_name: user.profile.display_name || user.email || "",
     category,
     description,
     payee,
@@ -81,25 +75,26 @@ export async function submitExpenseClaim(_prev: SubmitClaimState, formData: Form
   if (error) return { ok: false, message: `申請に失敗しました: ${error.message}` };
 
   revalidatePath("/expenses");
-  revalidatePath("/admin/expenses");
-  revalidatePath(`/admin/e/${eventId}/budget`);
-  return { ok: true, message: "申請しました。主催の承認をお待ちください。" };
+  revalidatePath(`/p/${production.id}/expenses`);
+  revalidatePath(`/p/${production.id}`);
+  return { ok: true, message: "申請しました。主催者の承認をお待ちください。" };
 }
 
 // 承認待ちの自分の申請を取り下げる(領収書も削除)
 export async function withdrawExpenseClaim(claimId: string) {
-  const user = await requireRole("admin", "staff", "cast");
+  const user = await getPayUserOrThrow();
   const admin = supabaseAdmin();
   const { data: claim } = await admin
-    .from("tk_expense_claims")
-    .select("id, event_id, status, claimant_user_id, receipt_path")
+    .from("py_expense_claims")
+    .select("id, production_id, status, claimant_profile_id, receipt_path")
     .eq("id", claimId)
     .maybeSingle();
-  if (!claim || claim.claimant_user_id !== user.userId) throw new Error("この申請を取り下げる権限がありません");
-  if (claim.status !== "pending") throw new Error("承認待ちの申請のみ取り下げできます");
-  await admin.from("tk_expense_claims").delete().eq("id", claimId).eq("status", "pending");
+  if (!claim || claim.claimant_profile_id !== user.id) throw new Error("この申請を取り下げる権限がありません");
+  if (claim.status !== "pending") throw new Error("承認待ちの申請だけを取り下げられます");
+  const { data: deleted } = await admin.from("py_expense_claims").delete().eq("id", claimId).eq("status", "pending").select("id");
+  if (!deleted?.length) throw new Error("他の操作で状態が変わりました。再読み込みしてください");
   if (claim.receipt_path) await admin.storage.from(RECEIPT_BUCKET).remove([claim.receipt_path]);
   revalidatePath("/expenses");
-  revalidatePath("/admin/expenses");
-  revalidatePath(`/admin/e/${claim.event_id}/budget`);
+  revalidatePath(`/p/${claim.production_id}/expenses`);
+  revalidatePath(`/p/${claim.production_id}`);
 }

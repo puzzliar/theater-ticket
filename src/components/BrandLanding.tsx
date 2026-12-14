@@ -1,4 +1,4 @@
-import { SCHEDULE_SITE_URL, SHIFT_SITE_URL, TICKET_SITE_URL } from "@/lib/app";
+import { PAY_SITE_URL, SCHEDULE_SITE_URL, SHIFT_SITE_URL, TICKET_SITE_URL } from "@/lib/app";
 
 // ZAGUMI ブランドのトップページ(ルートドメイン zagumi.app 用)。サービス群の紹介 LP。
 // サービス同士は相互リンクしない方針だが、ブランドのトップは唯一の「入口」として各サービスへリンクする。
@@ -48,10 +48,10 @@ const SERVICES: Service[] = [
     phase: "本番",
   },
   {
-    key: "pay", name: "ZAGUMI精算", logo: "/brand/zagumi-pay-mark.svg", art: "/brand/lp/service-pay.svg", url: null, status: "構想中",
-    lead: "キャスト精算",
-    body: "出演回数・チケット扱い・物販の実績から、キャストへの精算をまとめる。",
-    points: [],
+    key: "pay", name: "ZAGUMI精算", logo: "/brand/zagumi-pay-mark.svg", art: "/brand/lp/service-pay.svg", url: PAY_SITE_URL, status: "準備中",
+    lead: "公演のお金と、座組への精算",
+    body: "公演の予算と収支、立替経費の申請と承認、ギャラ・チケットバック・源泉徴収をまとめた 1 人 1 枚の精算書。",
+    points: ["予算と収支の着地見込み", "立替経費の申請と承認", "1 人 1 枚の精算書"],
     phase: "公演後",
   },
 ];

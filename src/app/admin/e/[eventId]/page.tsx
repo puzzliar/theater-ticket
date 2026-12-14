@@ -73,21 +73,13 @@ export default async function AdminEventPage({ params }: { params: Promise<{ eve
           <h1 className="text-2xl font-bold">{event.name}</h1>
           <p className="text-sm text-muted">{event.venue_name}</p>
         </div>
-        <div className="flex items-center gap-2">
-          <Link
-            href={`/admin/e/${eventId}/budget`}
-            className="rounded-lg border border-line-strong px-4 py-2 text-sm hover:border-accent/50"
+        <form action={togglePublish.bind(null, eventId, !event.is_published)}>
+          <button
+            className={`rounded-lg px-4 py-2 text-sm font-semibold ${event.is_published ? "bg-surface-3 text-fg" : "bg-emerald-600 text-white hover:bg-emerald-700"}`}
           >
-            予算・収支
-          </Link>
-          <form action={togglePublish.bind(null, eventId, !event.is_published)}>
-            <button
-              className={`rounded-lg px-4 py-2 text-sm font-semibold ${event.is_published ? "bg-surface-3 text-fg" : "bg-emerald-600 text-white hover:bg-emerald-700"}`}
-            >
-              {event.is_published ? "非公開にする" : "公開する"}
-            </button>
-          </form>
-        </div>
+            {event.is_published ? "非公開にする" : "公開する"}
+          </button>
+        </form>
       </div>
 
       {/* 売上サマリ */}

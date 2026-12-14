@@ -1,4 +1,4 @@
-// 予算・収支計算(純粋関数)。画面・CSVで同じ計算を使う。
+// ZAGUMI精算: 予算・収支計算(純粋関数)。画面・CSVで同じ計算を使う。
 //
 // 用語:
 // - 予算   : 予算項目に設定した計画額
@@ -44,7 +44,7 @@ export const KIND_LABEL: Record<BudgetKind, string> = { income: "収入", expens
 
 export const AUTO_SOURCE_LABEL: Record<AutoSource, string> = {
   ticket_sales: "チケット売上と連動",
-  cast_guarantee: "キャストギャラ見込みと連動",
+  cast_guarantee: "チケットバックと連動",
 };
 
 export const CLAIM_STATUS_LABEL: Record<ClaimStatus, string> = {
@@ -55,10 +55,10 @@ export const CLAIM_STATUS_LABEL: Record<ClaimStatus, string> = {
 };
 
 export const CLAIM_STATUS_CLS: Record<ClaimStatus, string> = {
-  pending: "border-amber-300 text-amber-700",
-  approved: "border-sky-500/40 text-sky-700",
-  rejected: "border-red-500/40 text-red-700",
-  reimbursed: "border-emerald-500/40 text-emerald-700",
+  pending: "border-amber-300 bg-amber-50 text-amber-800",
+  approved: "border-sky-300 bg-sky-50 text-sky-800",
+  rejected: "border-red-300 bg-red-50 text-red-700",
+  reimbursed: "border-emerald-300 bg-emerald-50 text-emerald-800",
 };
 
 // 予算テンプレート(「テンプレートから作成」用)
@@ -73,7 +73,7 @@ export const BUDGET_TEMPLATE: {
   { kind: "income", category: "助成金", name: "助成金・補助金" },
   { kind: "expense", category: "劇場費", name: "劇場使用料" },
   { kind: "expense", category: "稽古場費", name: "稽古場代" },
-  { kind: "expense", category: "出演料", name: "キャストギャラ(チケットバック)", auto_source: "cast_guarantee" },
+  { kind: "expense", category: "出演料", name: "チケットバック", auto_source: "cast_guarantee" },
   { kind: "expense", category: "出演料", name: "出演料(固定)" },
   { kind: "expense", category: "スタッフ費", name: "スタッフ人件費" },
   { kind: "expense", category: "舞台美術", name: "美術製作費" },
