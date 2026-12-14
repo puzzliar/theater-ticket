@@ -400,10 +400,10 @@ LINE 側は審査不要。LINE Developers でプロバイダーを 1 つ作り�
 | パス | 対象 | 内容 |
 |---|---|---|
 | `/` | 公開 | サービス紹介（稽古管理の独立したトップページ。旧 `/rehearsal` は `/` へ転送） |
-| `/signup` `/login` `/auth/callback` | 全員 | メール／Google／LINE（任意）での登録・ログイン |
+| `/signup` `/login` `/auth/callback` | 全員 | メール／Google／LINE（任意）での登録・ログイン。`/signup` では Google での登録をすすめ（同じ Google アカウントでカレンダー連携まで進めやすい）、メール登録でもあとから「設定」で Google カレンダー連携と Google ログインの追加ができることを案内する。Supabase で Google が無効のときは、押した時点で「準備中」と表示する |
 | `/auth/line` `/auth/line/callback` | 全員 | LINE ログイン（自前 OIDC） |
 | `/onboarding` | 全員 | 表示名・規約同意・空き時間共有の同意・マーケティング同意 |
-| `/me` `/me/settings` | 本人 | 全組織横断の予定、出欠、代役応募、空き時間、通知設定、LINE／Google 連携、Web プッシュ、iCal、エクスポート、退会 |
+| `/me` `/me/settings` | 本人 | 全組織横断の予定、出欠、代役応募、空き時間、通知設定、LINE／Google 連携、Web プッシュ、iCal、エクスポート、退会。`/me` の上部には、Google カレンダー（出演者用）と LINE が未連携の間「連携のおすすめ」を出し続ける（オンボーディングの型 03 はじめにやること＋10 許可の前置き。連携済みは線で消して「n / 全体 完了」を出す）。項目ごとの「連携しない」を押すと、その項目は以後出さない（`rh_profile_settings.google_calendar_nudge_dismissed_at`・`line_nudge_dismissed_at`）。設定画面からはいつでも連携できる。その環境で設定されていない連携（`GOOGLE_CLIENT_ID` などが未設定）は出さない |
 | `/orgs/new` | 主催者 | 組織作成（招待制: 主催者コード必須） |
 | `/join/[token]` | 招待された人 | 招待の受諾（未登録なら登録へ） |
 | `/o/[slug]` 以下 | 組織 | プロダクション／シーン進捗／稽古枠／出欠・実施記録／代役募集／空き時間マトリクス／メンバー・招待・参加者台帳／設定 |

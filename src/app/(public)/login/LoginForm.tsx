@@ -4,10 +4,14 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { supabaseBrowser } from "@/lib/supabase/client";
+import { GOOGLE_LOGIN_DISABLED_TEXT, isGoogleLoginEnabled } from "@/lib/supabase/google-login";
 import { HOME_AFTER_LOGIN, IS_PAY, IS_REHEARSAL } from "@/lib/app";
 
 const ERROR_TEXT: Record<string, string> = {
   auth: "ログイン処理に失敗しました。もう一度お試しください。",
+  google_cancelled: "Google ログインがキャンセルされました。",
+  google_disabled: GOOGLE_LOGIN_DISABLED_TEXT,
+  link_expired: "リンクの有効期限が切れています。もう一度お試しください。",
   line: "LINE ログインに失敗しました。",
   line_state: "LINE ログインの確認に失敗しました。もう一度お試しください。",
   line_not_configured: "この環境では LINE ログインは利用できません。",
@@ -42,9 +46,16 @@ export default function LoginForm() {
 
   async function google() {
     setBusy(true);
+    setError(null);
+    if ((await isGoogleLoginEnabled()) === false) {
+      setError(GOOGLE_LOGIN_DISABLED_TEXT);
+      setBusy(false);
+      return;
+    }
     const { error } = await supabaseBrowser().auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}` },
+      // 複数の Google アカウントを使い分ける人が多いため、毎回アカウントを選べるようにする
+      options: { redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`, queryParams: { prompt: "select_account" } },
     });
     if (error) {
       setError("Google ログインを開始できませんでした。");

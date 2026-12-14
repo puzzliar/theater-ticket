@@ -11,6 +11,11 @@ import { PRODUCTION_STATUS_LABEL } from "@/lib/rehearsal/types";
 import { overlaps } from "@/lib/rehearsal/time";
 import { respond, apply, addAvailability, deleteAvailability, createSelfProduction } from "./actions";
 import { IS_SHIFT } from "@/lib/app";
+import { getSettings } from "@/lib/rehearsal/profile";
+import { googleConfigured } from "@/lib/google-calendar";
+import { lineConfigured } from "@/lib/line";
+import { lineLoginConfigured } from "@/lib/line-login";
+import ConnectNudge, { type NudgeState } from "./ConnectNudge";
 
 export const dynamic = "force-dynamic";
 
@@ -21,13 +26,15 @@ export default async function MePage() {
   const { start: todayStart } = jstDayRange(today);
   const { end: rangeEnd } = jstDayRange(addDays(today, 13));
   const { end: farEnd } = jstDayRange(addDays(today, 90));
-  const [orgs, sessions, openRequests, { data: availability }, personal, farSessions] = await Promise.all([
+  const [orgs, sessions, openRequests, { data: availability }, personal, farSessions, settings, { data: identities }] = await Promise.all([
     listMyOrgs(me.id),
     listProfileSessions(me.id, todayStart, rangeEnd),
     openSubstitutionsFor(me.id),
     supabaseAdmin().from("rh_availability").select("*").eq("profile_id", me.id).gte("ends_at", todayStart).order("starts_at").limit(60),
     listPersonalProductions(me.id),
     listProfileSessions(me.id, todayStart, farEnd),
+    getSettings(me.id),
+    supabaseAdmin().from("core_identities").select("provider, mode").eq("profile_id", me.id),
   ]);
   // シフト希望の受付中(シフト制の公演で「入れる回」を聞かれているもの)。公演ごとにまとめる
   const candidates = (await listProfileSessions(me.id, todayStart, farEnd, false, true)).filter((s) => s.assignment === "candidate");
@@ -41,6 +48,38 @@ export default async function MePage() {
     .map((t) => ({ t, others: active.filter((o) => o.id !== t.id && overlaps(t.startsAt, t.endsAt, o.startsAt, o.endsAt)) }))
     .filter((x) => x.others.length > 0);
   const realOrgs = orgs.filter((o) => o.org.kind !== "personal");
+
+  // 連携のおすすめ: 未連携で「連携しない」を選んでいない限り出し続ける。この環境で使えない連携は出さない
+  const idents = (identities ?? []) as { provider: string; mode: string | null }[];
+  const nudgeState = (connected: boolean, dismissedAt: string | null | undefined): NudgeState => (connected ? "connected" : dismissedAt ? "dismissed" : "pending");
+  const nudgeItems = [
+    ...(googleConfigured()
+      ? [{
+          key: "google" as const,
+          title: "Google カレンダーと連携する",
+          reason: IS_SHIFT
+            ? "決まったシフトが、自分の Google カレンダーに自動で入ります。"
+            : "召集された稽古や本番が自分の Google カレンダーに自動で入り、カレンダーで予定がある時間は空き状況に「不可」として反映されます。",
+          href: "/api/google/connect?mode=cast",
+          cta: "Google カレンダーと連携",
+          ctaClass: "border border-line-strong bg-white text-fg hover:bg-surface-2",
+          state: nudgeState(idents.some((i) => i.provider === "google_calendar" && i.mode === "cast"), settings.google_calendar_nudge_dismissed_at),
+        }]
+      : []),
+    ...(lineConfigured() || lineLoginConfigured()
+      ? [{
+          key: "line" as const,
+          title: "LINE と連携する",
+          reason: IS_SHIFT
+            ? "LINE で「希望」と送るだけでシフト希望を出せます。シフトの連絡も LINE で受け取れます。"
+            : "召集や代役募集の連絡を LINE で受け取れ、LINE から予定の確認や出欠の回答ができます。",
+          href: lineLoginConfigured() ? "/auth/line?mode=link" : "/me/settings#line",
+          cta: lineLoginConfigured() ? "LINE と連携" : "連携のしかたを見る",
+          ctaClass: "bg-[#06C755] text-white hover:opacity-90",
+          state: nudgeState(idents.some((i) => i.provider === "line"), settings.line_nudge_dismissed_at),
+        }]
+      : []),
+  ];
 
   const pending = sessions.filter((s) => s.response === "pending");
   const byDay = new Map<string, MemberSession[]>();
@@ -65,6 +104,8 @@ export default async function MePage() {
         </div>
         {!IS_SHIFT && <Link href="/me/availability" className="rounded-lg bg-accent px-3.5 py-2 text-sm font-semibold text-accent-ink hover:bg-accent-hover">空き状況を伝える</Link>}
       </div>
+
+      <ConnectNudge items={nudgeItems} />
 
       {/* 今日と数字 */}
       <section className="grid gap-3 sm:grid-cols-4">

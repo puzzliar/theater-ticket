@@ -209,6 +209,9 @@ export interface ProfileSettingsRow {
   notify_reminder: NotifyChannel;
   notify_invite: NotifyChannel;
   notify_substitution: NotifyChannel;
+  // /me の連携のおすすめで「連携しない」を選んだ日時(20261213130000 で追加。適用前は undefined)
+  google_calendar_nudge_dismissed_at?: string | null;
+  line_nudge_dismissed_at?: string | null;
   updated_at: string;
 }
 
