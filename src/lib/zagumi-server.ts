@@ -1,6 +1,7 @@
 import "server-only";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { calcGuarantee, type SoldUnit } from "@/lib/guarantee";
+import { loadMerchBackByCast } from "@/lib/merch-server";
 import {
   computeSettlement,
   type LineKind,
@@ -110,8 +111,15 @@ export async function loadZagumi(eventId: string): Promise<ZagumiData | null> {
   const { data: event } = await admin.from("tk_events").select("id, name, venue_name").eq("id", eventId).maybeSingle();
   if (!event) return null;
 
-  const [{ data: stages }, { data: casts }, { data: members }, { data: adjustments }, { data: settlements }, { data: claims }] =
-    await Promise.all([
+  const [
+    { data: stages },
+    { data: casts },
+    { data: members },
+    { data: adjustments },
+    { data: settlements },
+    { data: claims },
+    merchBackByCast,
+  ] = await Promise.all([
       admin.from("tk_stages").select("id, name, starts_at").eq("event_id", eventId),
       admin.from("tk_casts").select("id, name, user_id").eq("event_id", eventId).order("name"),
       admin.from("tk_zagumi_members").select("*").eq("event_id", eventId).order("sort_order").order("created_at"),
@@ -122,6 +130,7 @@ export async function loadZagumi(eventId: string): Promise<ZagumiData | null> {
         .select("id, claimant_user_id, claimant_name, description, category, amount, spent_on, status")
         .eq("event_id", eventId)
         .in("status", ["pending", "approved"]),
+      loadMerchBackByCast(eventId),
     ]);
 
   const stageList = stages ?? [];
@@ -154,6 +163,7 @@ export async function loadZagumi(eventId: string): Promise<ZagumiData | null> {
     const warnings: string[] = [];
 
     let ticketBack: SettlementInput["ticketBack"] = null;
+    let merchBack: SettlementInput["merchBack"] = null;
     let castPaidOrders: SettlementInput["castPaidOrders"] = [];
     if (m.cast_id) {
       const mine = orderList.filter((o) => o.cast_id === m.cast_id);
@@ -170,6 +180,7 @@ export async function loadZagumi(eventId: string): Promise<ZagumiData | null> {
         count: units.length,
         sales: counted.reduce((s, o) => s + o.total, 0),
       };
+      merchBack = merchBackByCast.get(m.cast_id) ?? null;
       castPaidOrders = organizerSettled.map((o) => ({
         id: o.id,
         buyer_name: o.buyer_name,
@@ -196,6 +207,7 @@ export async function loadZagumi(eventId: string): Promise<ZagumiData | null> {
       baseFee: m.base_fee,
       withholding: m.withholding,
       ticketBack,
+      merchBack,
       claims: myClaims
         .filter((c) => c.status === "approved")
         .map((c) => ({ id: c.id, description: c.description, category: c.category, amount: c.amount, spent_on: c.spent_on })),

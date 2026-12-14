@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { requireRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { ORG_ID } from "@/lib/constants";
-import { BUDGET_TEMPLATE, itemPlannedAmount, type BudgetKind } from "@/lib/budget";
+import { BUDGET_TEMPLATE, isAutoSource, itemPlannedAmount, type BudgetKind } from "@/lib/budget";
 
 function str(fd: FormData, key: string): string {
   return String(fd.get(key) ?? "").trim();
@@ -69,7 +69,7 @@ export async function createBudgetItem(eventId: string, formData: FormData) {
     unit_price: unitPrice,
     quantity,
     amount,
-    auto_source: autoSource === "ticket_sales" || autoSource === "cast_guarantee" ? autoSource : null,
+    auto_source: isAutoSource(autoSource) ? autoSource : null,
     note: str(formData, "note"),
     sort_order: (count ?? 0) + 1,
   });

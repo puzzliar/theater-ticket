@@ -65,7 +65,7 @@ export default async function AdminEventPage({ params }: { params: Promise<{ eve
 
   return (
     <div className="space-y-10">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="text-sm text-neutral-500">
             <Link href="/admin" className="hover:text-neutral-300">← 主催ダッシュボード</Link>
@@ -73,12 +73,18 @@ export default async function AdminEventPage({ params }: { params: Promise<{ eve
           <h1 className="text-2xl font-bold">{event.name}</h1>
           <p className="text-sm text-neutral-400">{event.venue_name}</p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
         <Link
           href={`/admin/e/${eventId}/budget`}
           className="rounded-md border border-neutral-700 px-4 py-2 text-sm hover:border-neutral-500"
         >
           予算・収支
+        </Link>
+        <Link
+          href={`/admin/e/${eventId}/merch`}
+          className="rounded-md border border-neutral-700 px-4 py-2 text-sm hover:border-neutral-500"
+        >
+          座組物販
         </Link>
         <Link
           href={`/admin/e/${eventId}/zagumi`}
