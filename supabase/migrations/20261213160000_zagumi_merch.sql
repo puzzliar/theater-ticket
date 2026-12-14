@@ -1,4 +1,5 @@
 -- 座組物販 (docs/zagumi-merch.md)
+-- ※ Supabase プロジェクト wiqnmebudaadwqdaxwko に適用済み(version 20261214065144)
 -- 公演(座組)ごとにグッズを登録し、事前物販(オンライン決済・当日受け取り)と当日物販(受付での現金販売)を記録する。
 -- 販売時の「物販バック」ルールを明細にスナップショット保存し、キャスト別の物販バックを座組精算・予算に自動連動する。
 
@@ -81,7 +82,7 @@ create index tk_merch_order_items_cast_idx on tk_merch_order_items (back_cast_id
 -- p_items: [{"product_id": uuid, "qty": int}, ...]
 -- 1つでも不足があれば例外 'MERCH_OUT_OF_STOCK:<product_id>' で全体をロールバックする
 create function tk_merch_consume_stock(p_items jsonb)
-returns void language plpgsql as $$
+returns void language plpgsql set search_path = public as $$
 declare r record;
 begin
   for r in
@@ -102,7 +103,7 @@ begin
 end $$;
 
 create function tk_merch_restore_stock(p_items jsonb)
-returns void language plpgsql as $$
+returns void language plpgsql set search_path = public as $$
 declare r record;
 begin
   for r in
