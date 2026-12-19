@@ -67,11 +67,15 @@
 
 `NEXT_PUBLIC_APP=brand` のデプロイのトップページ。実装は `src/components/BrandLanding.tsx`(ヘッダーは `src/app/layout.tsx` の `BrandTopBar`)。
 
-構成: ヒーロー → 課題(散らばった道具 → ZAGUMI) → サービス(β は大きく、準備中・構想中は小さく) → 公演の流れ(稽古・本番・公演後) → 1 つのアカウント(図) / 2 つのモード → よくある質問 → CTA
+構成: ヒーロー(全面写真) → 課題(散らばった道具 → ZAGUMI) → 利用シーン(写真 3 枚) → サービス(β は大きく、準備中・構想中は小さく) → 公演の流れ(稽古・本番・公演後) → 1 つのアカウント(図) / 2 つのモード → よくある質問 → CTA
 
 | ファイル | 内容 | 生成 |
 |---|---|---|
-| `public/brand/lp/hero.svg` | 円になって座る座組と、予定表・チケット・シフト表・精算書 | `node docs/lp-gen.mjs` |
+| `public/brand/lp/photo-hero.jpg`(+ `-1024`) | ファーストビューの全面写真: 小劇場の稽古と、スマートフォンで予定表を見る舞台監督 | 画像生成(下記) |
+| `public/brand/lp/photo-home.jpg`(+ `-800`) | 利用シーン 01: 自宅でスマートフォンから予定を確認するキャスト | 同上 |
+| `public/brand/lp/photo-keiko.jpg`(+ `-800`) | 利用シーン 02: 稽古場で PC から進捗を見る演出家 | 同上 |
+| `public/brand/lp/photo-uketsuke.jpg`(+ `-800`) | 利用シーン 03: 小劇場の受付でタブレットから物販を管理する制作 | 同上 |
+| `public/brand/lp/hero.svg` | 円になって座る座組と、予定表・チケット・シフト表・精算書(現在は SNS 共有画像でのみ使用) | `node docs/lp-gen.mjs` |
 | `public/brand/lp/service-*.svg` | サービスごとの画面イメージ(schedule / shift / ticket / goods / pay) | 同上 |
 | `public/brand/lp/modes.svg` | 主催者モードと出演者モードの切り替え | 同上 |
 | `public/brand/lp/og.png` | SNS 共有画像(1200x630)。`layout.tsx` の `openGraph` が brand のときだけ参照 | `node docs/lp-og.mjs`(Playwright が必要。イラストを作り直したら再生成) |
@@ -79,4 +83,6 @@
 - イラストは文字を入れない(`<img>` では Web フォントが効かないため)。ラベルの入る図(アカウント図・公演の流れ)は `BrandLanding.tsx` に直接 SVG / HTML で描く
 - アカウント図のサービスの位置は上の「サービスごとの琥珀の点」と同じ割り当て。サービスを増やしたら両方を揃える
 - 使う色はロゴの 3 色と画面の配色トークンだけ。動き(ヒーローの浮遊・スクロールで現れる)は `prefers-reduced-motion` で止まる
+- 写真は画像生成モデル(Seedream 5 Pro、2K)で作った架空の人物・場面。実在の人物・劇場・ロゴは入れない。画面の中は読める文字を入れず、琥珀色のアクセントだけにする。書き出しは sharp で mozjpeg(品質 72〜74)、`srcSet` 用に小さいサイズも置く
+- ヒーローはスマートフォンでは写真を上部に、文字を下の暗い部分に置く(人物とスマートフォンが文字に隠れないように)。PC では左側の暗い客席に文字を重ねる
 - サービスの状態(β / 準備中 / 構想中)と文言は `BrandLanding.tsx` の `SERVICES` が正。公開状況が変わったらここを書き換える

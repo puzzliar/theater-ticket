@@ -66,6 +66,34 @@ const FLOW = [
   { phase: "公演後", title: "公演のあと", body: "出演回数・チケット扱い・物販の実績を、キャストごとの精算にまとめます。", services: ["pay"] },
 ];
 
+// 利用シーン(写真は public/brand/lp/photo-*.jpg。生成画像。docs/brand.md 参照)
+const SCENES = [
+  {
+    key: "home", photo: "photo-home", who: "キャスト", place: "自宅で、スマートフォンから",
+    alt: "自宅のソファでスマートフォンの予定表を確認する俳優",
+    title: "掛け持ちの予定も、寝る前にひと目で。",
+    body: "稽古の召集、変更の連絡、空き状況の確認。複数の座組の予定が 1 つの予定表にまとまるので、LINE をさかのぼって探す必要はありません。",
+    points: ["届いた召集に、その場で出欠を返す", "来られる日を ○×△ で伝える", "変更があればすぐに通知"],
+    service: "ZAGUMIスケジュール(出演者モード)", logo: "/brand/zagumi-schedule-mark.svg",
+  },
+  {
+    key: "keiko", photo: "photo-keiko", who: "演出家・主催者", place: "稽古場で、PC から",
+    alt: "稽古場の長机でノート PC の進捗画面を見る演出家と、奥で稽古をする俳優たち",
+    title: "今日の稽古で、どこまで進んだか。",
+    body: "シーンごとの稽古の進み具合と、誰がいつ来られるかを並べて見られます。次の稽古で返すシーンを決めて、そのまま召集をかけられます。",
+    points: ["シーンごとの進捗を記録", "出演者の揃う日から稽古日を決める", "仮押さえと確定を分けて共有"],
+    service: "ZAGUMIスケジュール(主催者モード)", logo: "/brand/zagumi-schedule-mark.svg",
+  },
+  {
+    key: "uketsuke", photo: "photo-uketsuke", who: "制作", place: "劇場の受付で、タブレットから",
+    alt: "小劇場のロビーの受付でタブレットを持ち、公演グッズの販売を管理する制作スタッフ",
+    title: "開場前の受付で、チケットとグッズを。",
+    body: "当日の受付と物販を、タブレット 1 台で。売れた数とキャストごとの扱いがその場で記録され、公演後の精算にそのまま使えます。",
+    points: ["予約の確認と QR チェックイン", "グッズの販売数をその場で記録", "キャストごとの扱いを精算へ"],
+    service: "ZAGUMIチケット・物販(準備中)", logo: "/brand/zagumi-ticket-mark.svg",
+  },
+];
+
 const BEFORE = ["LINE グループの日程調整", "表計算ソフトのシフト表", "紙の香盤表", "個別 DM の取り置き", "電卓での精算"];
 
 const FAQ: [string, string][] = [
@@ -97,39 +125,48 @@ function SectionHead({ eyebrow, title, lead }: { eyebrow: string; title: React.R
 }
 
 const btnPrimary = "inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-6 py-3.5 font-semibold text-accent-ink shadow-[var(--shadow-pop)] hover:bg-accent-hover";
-const btnSecondary = "inline-flex items-center justify-center gap-2 rounded-xl border border-line-strong bg-surface px-6 py-3.5 font-semibold text-fg hover:bg-surface-2";
 
 export default function BrandLanding() {
   const startUrl = SCHEDULE_SITE_URL ? `${SCHEDULE_SITE_URL.replace(/\/$/, "")}/signup` : null;
   return (
     <div className="lp overflow-x-clip">
-      {/* ===== ヒーロー ===== */}
-      <section className="relative">
-        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60rem_28rem_at_70%_-6rem,rgb(245_165_36_/_0.24),transparent_70%)]" />
-        <div aria-hidden className="lp-dots pointer-events-none absolute inset-0 -z-10 opacity-60 [mask-image:linear-gradient(to_bottom,black,transparent_85%)]" />
-        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 pb-16 pt-14 sm:pt-20 lg:grid-cols-[1.05fr_1fr] lg:gap-6 lg:pb-24">
-          <div className="text-center lg:text-left">
-            <p className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 text-xs text-fg-2 shadow-[var(--shadow-card)]">
+      {/* ===== ヒーロー(全面写真) ===== */}
+      <section className="relative isolate flex min-h-[min(calc(100svh-3.6rem),56rem)] items-end overflow-hidden bg-[#14110d] text-white lg:items-center">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/brand/lp/photo-hero.jpg"
+          srcSet="/brand/lp/photo-hero-1024.jpg 1024w, /brand/lp/photo-hero.jpg 2048w"
+          sizes="100vw"
+          alt="小劇場で稽古をする俳優たちと、手前でスマートフォンの予定表を確認する舞台監督"
+          width={2048}
+          height={1152}
+          fetchPriority="high"
+          className="absolute inset-x-0 top-0 -z-20 h-[min(62svh,34rem)] w-full object-cover object-[64%_center] lg:inset-0 lg:h-full lg:object-[70%_center]"
+        />
+        <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,#14110d_0%,#14110d_min(42svh,22rem),rgb(20_17_13/0.25)_min(70svh,40rem),transparent)] lg:bg-[linear-gradient(to_right,rgb(14_12_9/0.9)_0%,rgb(14_12_9/0.7)_38%,rgb(14_12_9/0.05)_72%)]" />
+        <div className="mx-auto w-full max-w-6xl px-4 pb-14 pt-[min(50svh,27rem)] sm:pb-20 lg:py-24">
+          <div className="max-w-xl">
+            <p className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs text-white/90 backdrop-blur">
               <span className="h-1.5 w-1.5 rounded-full bg-accent" />
               小劇場・イマーシブ公演のための座組の道具箱
             </p>
-            <h1 className="mt-6 text-4xl font-bold leading-[1.2] tracking-tight sm:text-6xl">
+            <h1 className="mt-6 text-4xl font-bold leading-[1.2] tracking-tight drop-shadow-[0_2px_16px_rgb(0_0_0/0.35)] sm:text-6xl">
               座組のことは、
               <br />
               <span className="relative inline-block">
                 <span className="relative z-10">ZAGUMI</span>
-                <span aria-hidden className="absolute inset-x-0 bottom-1 z-0 h-3 rounded-full bg-accent/40 sm:bottom-2 sm:h-4" />
+                <span aria-hidden className="absolute inset-x-0 bottom-1 z-0 h-3 rounded-full bg-accent/70 sm:bottom-2 sm:h-4" />
               </span>{" "}
               で。
             </h1>
-            <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-muted sm:text-lg lg:mx-0">
+            <p className="mt-6 max-w-lg text-base leading-relaxed text-white/85 sm:text-lg">
               稽古の予定、本番のシフト、チケットの販売。公演を支える裏方の仕事を、主催者とキャストが 1 つのアカウントで使えるサービス群です。
             </p>
-            <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row lg:justify-start">
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               {startUrl && <a href={startUrl} className={btnPrimary}>無料ではじめる<span aria-hidden>→</span></a>}
-              <a href="#services" className={btnSecondary}>サービスを見る</a>
+              <a href="#scenes" className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/30 bg-white/10 px-6 py-3.5 font-semibold text-white backdrop-blur hover:bg-white/20">使われ方を見る</a>
             </div>
-            <ul className="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm text-fg-2 lg:justify-start">
+            <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm text-white/85">
               {["基本機能は無料", "1 つのアカウントで全サービス", "必要なサービスだけ使える"].map((t) => (
                 <li key={t} className="flex items-center gap-1.5">
                   <Check />
@@ -137,10 +174,6 @@ export default function BrandLanding() {
                 </li>
               ))}
             </ul>
-          </div>
-          <div className="relative mx-auto w-full max-w-xl">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/lp/hero.svg" alt="円になって座る座組を、予定表・チケット・シフト表・精算書が囲むイラスト" width={640} height={540} className="lp-float h-auto w-full" fetchPriority="high" />
           </div>
         </div>
       </section>
@@ -185,6 +218,56 @@ export default function BrandLanding() {
                 ))}
               </ul>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ===== 利用シーン ===== */}
+      <section id="scenes" className="scroll-mt-20">
+        <div className="mx-auto max-w-6xl px-4 py-20 sm:py-28">
+          <SectionHead
+            eyebrow="SCENES"
+            title={<>家でも、稽古場でも、<br />劇場の受付でも。</>}
+            lead="キャストはスマートフォンで、演出家や主催者は PC で、制作は本番の受付でタブレットで。それぞれの場所で、同じ座組の情報を見ています。"
+          />
+          <div className="mt-16 space-y-20 sm:space-y-28">
+            {SCENES.map((sc, i) => (
+              <figure key={sc.key} className="lp-reveal grid items-center gap-8 md:grid-cols-[1.15fr_1fr] md:gap-14">
+                <div className={`relative ${i % 2 ? "md:order-2" : ""}`}>
+                  <div aria-hidden className={`absolute -inset-3 -z-10 rounded-[2rem] bg-accent/15 ${i % 2 ? "rotate-[1.5deg]" : "-rotate-[1.5deg]"}`} />
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={`/brand/lp/${sc.photo}.jpg`}
+                    srcSet={`/brand/lp/${sc.photo}-800.jpg 800w, /brand/lp/${sc.photo}.jpg 1400w`}
+                    sizes="(min-width: 768px) 560px, 100vw"
+                    alt={sc.alt}
+                    width={1400}
+                    height={1050}
+                    loading="lazy"
+                    className="aspect-[4/3] w-full rounded-3xl object-cover shadow-[var(--shadow-pop)]"
+                  />
+                  <span className="absolute bottom-4 left-4 inline-flex items-center gap-2 rounded-full bg-[#14110d]/75 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur">
+                    <span className="h-1.5 w-1.5 rounded-full bg-accent" />
+                    {sc.place}
+                  </span>
+                </div>
+                <figcaption className={i % 2 ? "md:order-1" : ""}>
+                  <p className="font-mono text-xs font-semibold tracking-[0.18em] text-accent-text">SCENE {String(i + 1).padStart(2, "0")} — {sc.who}</p>
+                  <h3 className="mt-3 text-2xl font-bold leading-snug tracking-tight sm:text-3xl">{sc.title}</h3>
+                  <p className="mt-4 leading-relaxed text-muted">{sc.body}</p>
+                  <ul className="mt-5 space-y-2 text-sm text-fg-2">
+                    {sc.points.map((p) => (
+                      <li key={p} className="flex gap-2"><Check />{p}</li>
+                    ))}
+                  </ul>
+                  <p className="mt-6 inline-flex items-center gap-2 rounded-full border border-line bg-surface py-1 pl-1 pr-3 text-xs font-medium text-fg-2">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={sc.logo} alt="" width={20} height={20} className="h-5 w-5" />
+                    {sc.service}
+                  </p>
+                </figcaption>
+              </figure>
+            ))}
           </div>
         </div>
       </section>
