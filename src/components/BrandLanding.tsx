@@ -137,13 +137,13 @@ export default function BrandLanding() {
           src="/brand/lp/photo-hero.jpg"
           srcSet="/brand/lp/photo-hero-1024.jpg 1024w, /brand/lp/photo-hero.jpg 2048w"
           sizes="100vw"
-          alt="小劇場で稽古をする俳優たちと、手前でスマートフォンの予定表を確認する舞台監督"
+          alt="小劇場の舞台で台本を手に向き合って稽古をする俳優たちと、手前でスマートフォンの予定表を確認する舞台監督"
           width={2048}
           height={1152}
           fetchPriority="high"
-          className="absolute inset-x-0 top-0 -z-20 h-[min(62svh,34rem)] w-full object-cover object-[64%_center] lg:inset-0 lg:h-full lg:object-[70%_center]"
+          className="absolute inset-x-0 top-0 -z-20 h-[min(62svh,34rem)] w-full object-cover object-[60%_center] lg:inset-0 lg:h-full lg:object-[0%_center]"
         />
-        <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,#14110d_0%,#14110d_min(42svh,22rem),rgb(20_17_13/0.25)_min(70svh,40rem),transparent)] lg:bg-[linear-gradient(to_right,rgb(14_12_9/0.9)_0%,rgb(14_12_9/0.7)_38%,rgb(14_12_9/0.05)_72%)]" />
+        <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,#14110d_0%,#14110d_min(42svh,22rem),rgb(20_17_13/0.25)_min(70svh,40rem),transparent)] lg:bg-[linear-gradient(to_right,rgb(14_12_9/0.9)_0%,rgb(14_12_9/0.62)_32%,rgb(14_12_9/0.05)_58%)]" />
         <div className="mx-auto w-full max-w-6xl px-4 pb-14 pt-[min(50svh,27rem)] sm:pb-20 lg:py-24">
           <div className="max-w-xl">
             <p className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs text-white/90 backdrop-blur">
@@ -159,7 +159,7 @@ export default function BrandLanding() {
               </span>{" "}
               で。
             </h1>
-            <p className="mt-6 max-w-lg text-base leading-relaxed text-white/85 sm:text-lg">
+            <p className="mt-6 max-w-lg text-base leading-relaxed text-white/85 sm:text-lg lg:max-w-md">
               稽古の予定、本番のシフト、チケットの販売。公演を支える裏方の仕事を、主催者とキャストが 1 つのアカウントで使えるサービス群です。
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
