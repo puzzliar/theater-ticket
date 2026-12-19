@@ -13,7 +13,11 @@ export interface ProfileRow {
   display_name: string;
   email: string | null;
   default_part: Part;
+  // 主な関わり方(複数可)。default_part はこのうち代表の 1 つ
+  parts: Part[] | null;
   is_platform_admin: boolean;
+  // テスト用アカウント(主催者コードなしで座組を作れる)
+  is_tester: boolean | null;
   active_mode: Mode;
   onboarded_at: string | null;
   deleted_at: string | null;
@@ -85,6 +89,18 @@ export const PART_LABEL: Record<Part, string> = {
   director: "演出",
   organizer: "主催・制作",
 };
+export const PARTS: Part[] = ["cast", "staff", "director", "organizer"];
+
+// フォームの parts(複数チェック)を検証して並べ直す。代表(default_part)は先頭
+export function parseParts(values: FormDataEntryValue[]): Part[] {
+  const picked = new Set(values.map(String));
+  return PARTS.filter((p) => picked.has(p));
+}
+
+// 保存済みの parts(未移行の行は default_part だけ)
+export function profileParts(profile: { parts?: Part[] | null; default_part: Part }): Part[] {
+  return profile.parts && profile.parts.length > 0 ? profile.parts : [profile.default_part];
+}
 
 export const ROLE_LABEL: Record<OrgRole, string> = {
   owner: "オーナー",

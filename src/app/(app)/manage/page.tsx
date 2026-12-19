@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { listMyOrgs, requireSessionUser } from "@/lib/core/session";
+import { canCreateOrgWithoutCode } from "@/lib/core/orgs";
 import { isAdminRole } from "@/lib/core/types";
 import { addDays, fmtDateLabel, fmtRange, jstDateString, jstDayRange } from "@/lib/rehearsal/time";
 import { PRODUCTION_STATUS_LABEL, SESSION_KIND_LABEL, type ProductionRow, type SessionKind } from "@/lib/rehearsal/types";
@@ -44,7 +45,7 @@ export default async function ManagePage() {
         </div>
         <div className="space-y-3 rounded-2xl border border-line bg-surface p-6 shadow-[var(--shadow-card)]">
           <p className="font-semibold">まだ管理している座組がありません</p>
-          <p className="text-sm text-muted">{IS_SHIFT ? "座組(団体)を作ると、公演と回ごとの役割を登録してキャストのシフトを組めます。" : "座組(劇団・団体)を作ると、公演・シーン・予定を登録してキャストを召集できます。"}現在はクローズド β のため、作成には運営が発行する主催者コードが必要です。</p>
+          <p className="text-sm text-muted">{IS_SHIFT ? "座組(団体)を作ると、公演と回ごとの役割を登録してキャストのシフトを組めます。" : "座組(劇団・団体)を作ると、公演・シーン・予定を登録してキャストを召集できます。"}{canCreateOrgWithoutCode(me.profile) ? "" : "現在はクローズド β のため、作成には運営が発行する主催者コードが必要です。"}</p>
           <div className="flex flex-wrap gap-2">
             <Link href="/orgs/new" className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-accent-ink hover:bg-accent-hover">座組を作る</Link>
             <Link href="/me" className="rounded-lg border border-line-strong px-4 py-2 text-sm hover:bg-surface-2">出演者として使う</Link>

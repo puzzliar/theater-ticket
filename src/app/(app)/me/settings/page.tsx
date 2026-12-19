@@ -4,7 +4,7 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import { supabaseServer } from "@/lib/supabase/server";
 import LinkGoogleButton from "@/components/LinkGoogleButton";
 import { listMyOrgs, requireSessionUser } from "@/lib/core/session";
-import { PART_LABEL, ROLE_LABEL, type IdentityRow, type Part } from "@/lib/core/types";
+import { PART_LABEL, PARTS, ROLE_LABEL, profileParts, type IdentityRow } from "@/lib/core/types";
 import { getSettings } from "@/lib/rehearsal/profile";
 import { CHANNEL_LABEL, NOTIFY_KIND_LABEL, type NotifyChannel, type NotifyKind } from "@/lib/rehearsal/types";
 import { googleConfigured } from "@/lib/google-calendar";
@@ -33,6 +33,7 @@ const LINE_MSG: Record<string, { cls: string; text: string }> = {
 
 export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ google?: string; line?: string; google_login?: string }> }) {
   const me = await requireSessionUser("/me/settings");
+  const myParts = profileParts(me.profile);
   const sp = await searchParams;
   const admin = supabaseAdmin();
   const supa = await supabaseServer();
@@ -66,11 +67,19 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
       <section className="space-y-2 rounded-xl border border-line bg-surface p-4">
         <h2 className="font-semibold">プロフィール</h2>
         <p className="text-xs text-dim">{me.email ?? "(メールアドレス未登録)"}</p>
-        <form action={updateProfile} className="flex flex-wrap items-center gap-2">
+        <form action={updateProfile} className="space-y-2">
           <input name="display_name" defaultValue={me.profile.display_name} required className={input} placeholder="表示名" />
-          <select name="default_part" defaultValue={me.profile.default_part} className={input}>
-            {(Object.keys(PART_LABEL) as Part[]).map((p) => <option key={p} value={p}>{PART_LABEL[p]}</option>)}
-          </select>
+          <fieldset className="text-sm">
+            <legend className="text-xs text-muted">主な関わり方(複数選択可)</legend>
+            <div className="mt-1 flex flex-wrap gap-2">
+              {PARTS.map((p) => (
+                <label key={p} className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-line-strong px-3 py-1.5 has-[:checked]:border-accent has-[:checked]:bg-accent/10">
+                  <input type="checkbox" name="parts" value={p} defaultChecked={myParts.includes(p)} className="accent-accent" />
+                  {PART_LABEL[p]}
+                </label>
+              ))}
+            </div>
+          </fieldset>
           <button className={`${btn} bg-surface-3 hover:bg-line-strong`}>保存</button>
         </form>
       </section>

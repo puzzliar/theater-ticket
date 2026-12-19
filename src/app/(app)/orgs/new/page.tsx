@@ -1,7 +1,7 @@
 import { HOME_LABEL } from "@/lib/app";
 import Link from "next/link";
 import { requireSessionUser } from "@/lib/core/session";
-import { organizerCodeRequired } from "@/lib/core/orgs";
+import { canCreateOrgWithoutCode } from "@/lib/core/orgs";
 import { ORG_KIND_LABEL, type OrgKind } from "@/lib/core/types";
 import { createOrg } from "./actions";
 
@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 export default async function NewOrgPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const me = await requireSessionUser("/orgs/new");
   const sp = await searchParams;
-  const needCode = organizerCodeRequired() && !me.profile.is_platform_admin;
+  const needCode = !canCreateOrgWithoutCode(me.profile);
   const input = "w-full rounded-lg border border-line-strong bg-surface px-3 py-2";
 
   return (

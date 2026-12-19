@@ -16,6 +16,11 @@ export function organizerCodeRequired(): boolean {
   return process.env.ORG_CREATION_OPEN !== "true";
 }
 
+// 主催者コードなしで座組を作れるか(招待制を解除中、運営、運営が指定したテスト用アカウント)
+export function canCreateOrgWithoutCode(profile: Pick<ProfileRow, "is_platform_admin" | "is_tester">): boolean {
+  return !organizerCodeRequired() || profile.is_platform_admin || !!profile.is_tester;
+}
+
 export function normalizeSlug(input: string): string {
   return input
     .toLowerCase()
@@ -41,7 +46,7 @@ export async function createOrganization(
   const { count } = await admin.from("core_organizations").select("id", { count: "exact", head: true }).eq("created_by", profile.id);
   if ((count ?? 0) >= MAX_ORGS_PER_PROFILE) throw new OrgError("作成できる組織数の上限に達しています");
 
-  if (organizerCodeRequired() && !profile.is_platform_admin) {
+  if (!canCreateOrgWithoutCode(profile)) {
     const code = input.code.trim();
     if (!code) throw new OrgError("現在は招待制です。運営から受け取った主催者コードを入力してください");
     const { data: oc } = await admin.from("core_organizer_codes").select("*").eq("code", code).maybeSingle();
