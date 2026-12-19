@@ -9,7 +9,7 @@ import { deleteAccount, leaveOrganization } from "@/lib/core/orgs";
 import { getSettings, issueLineLinkCode } from "@/lib/rehearsal/profile";
 import { deleteAllEventsForProfile, importBusyAsUnavailable } from "@/lib/rehearsal/google-sync";
 import { revokeToken } from "@/lib/google-calendar";
-import type { Mode, Part } from "@/lib/core/types";
+import { parseParts, type Mode } from "@/lib/core/types";
 import { isMode } from "@/lib/core/mode";
 import type { NotifyChannel } from "@/lib/rehearsal/types";
 
@@ -24,10 +24,11 @@ async function requireMe() {
 export async function updateProfile(formData: FormData) {
   const me = await requireMe();
   const displayName = String(formData.get("display_name") ?? "").trim();
-  const part = String(formData.get("default_part") ?? "cast") as Part;
+  const parts = parseParts(formData.getAll("parts"));
   if (!displayName) throw new Error("表示名を入力してください");
+  if (parts.length === 0) throw new Error("主な関わり方を 1 つ以上選んでください");
   const admin = supabaseAdmin();
-  await admin.from("core_profiles").update({ display_name: displayName, default_part: part, updated_at: new Date().toISOString() }).eq("id", me.id);
+  await admin.from("core_profiles").update({ display_name: displayName, default_part: parts[0], parts, updated_at: new Date().toISOString() }).eq("id", me.id);
   await admin.from("rh_participants").update({ display_name: displayName }).eq("profile_id", me.id);
   revalidatePath("/me/settings");
 }
