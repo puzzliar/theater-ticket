@@ -186,8 +186,19 @@ export default function BrandLanding() {
             title={<>裏方の仕事、<br />あちこちに散らばっていませんか。</>}
             lead="公演の準備は、日程調整・シフト・チケット・精算と、使う道具がばらばらになりがちです。ZAGUMI は座組の仕事を 1 つのアカウントにまとめます。"
           />
-          <div className="lp-reveal mt-14 grid items-center gap-8 md:grid-cols-[1fr_auto_1fr]">
+          <div className="lp-reveal mt-14 grid items-stretch gap-8 md:grid-cols-[1fr_auto_1fr]">
             <div className="rounded-2xl border border-dashed border-line-strong bg-bg p-6">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/brand/lp/why-before.webp"
+                srcSet="/brand/lp/why-before-640.webp 640w, /brand/lp/why-before.webp 1200w"
+                sizes="(min-width: 1152px) 480px, (min-width: 768px) 42vw, 100vw"
+                alt="チャットの通知、紙の予定表、表計算、付箋、電卓に囲まれて頭を抱える制作担当のイラスト"
+                width={1200}
+                height={900}
+                loading="lazy"
+                className="-mx-2 -mt-2 mb-4 aspect-[4/3] w-[calc(100%+1rem)] max-w-none grayscale-[35%]"
+              />
               <p className="text-sm font-semibold text-muted">これまで</p>
               <ul className="mt-4 flex flex-wrap gap-2">
                 {BEFORE.map((t, i) => (
@@ -196,10 +207,21 @@ export default function BrandLanding() {
               </ul>
               <p className="mt-5 text-sm leading-relaxed text-muted">最新の情報がどこにあるか分からない。主催者に確認が集中し、精算は公演後に手作業で。</p>
             </div>
-            <div aria-hidden className="flex justify-center text-accent">
+            <div aria-hidden className="flex items-center justify-center text-accent">
               <svg viewBox="0 0 48 48" className="h-12 w-12 rotate-90 md:rotate-0"><circle cx="24" cy="24" r="23" fill="currentColor" opacity="0.15" /><path d="M16 24h16m-6-6 6 6-6 6" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg>
             </div>
             <div className="rounded-2xl border border-accent/40 bg-accent-soft/60 p-6">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/brand/lp/why-after.webp"
+                srcSet="/brand/lp/why-after-640.webp 640w, /brand/lp/why-after.webp 1200w"
+                sizes="(min-width: 1152px) 480px, (min-width: 768px) 42vw, 100vw"
+                alt="1 つのアプリ画面を中心に、スマートフォンを持つキャストたちとチケット・シフト・精算がつながり、落ち着いて PC に向かう制作担当のイラスト"
+                width={1200}
+                height={900}
+                loading="lazy"
+                className="-mx-2 -mt-2 mb-4 aspect-[4/3] w-[calc(100%+1rem)] max-w-none"
+              />
               <div className="flex items-center gap-3">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src="/brand/zagumi-mark.svg" alt="" width={40} height={40} className="h-10 w-10" />
