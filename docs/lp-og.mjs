@@ -1,6 +1,6 @@
 // ZAGUMI ブランドトップの SNS 共有画像(1200x630)を生成する。
-// 先に `node docs/lp-gen.mjs` でイラストを作ってから、リポジトリ直下で `node docs/lp-og.mjs` を実行すると
-// public/brand/lp/og.png を書き換える。Playwright(chromium)が必要。
+// ファーストビューと同じ写真(public/brand/lp/photo-hero.jpg)を全面に敷き、左の暗い客席に文字を重ねる。
+// リポジトリ直下で `node docs/lp-og.mjs` を実行すると public/brand/lp/og.png を書き換える。Playwright(chromium)が必要。
 // 日本語は Google Fonts の Noto Sans JP で描く(読み込めない環境ではシステムフォントになるので、生成後に目で確認する)
 import fs from "node:fs";
 import path from "node:path";
@@ -10,30 +10,28 @@ const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
 
 const root = process.cwd();
-const asset = (p) => `data:image/svg+xml;base64,${fs.readFileSync(path.join(root, "public", p)).toString("base64")}`;
+const dataUri = (p, type) => `data:${type};base64,${fs.readFileSync(path.join(root, "public", p)).toString("base64")}`;
 
 const html = `<!doctype html><html lang="ja"><head><meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700&family=Noto+Sans+JP:wght@500;700&display=swap" rel="stylesheet">
 <style>
   html,body{margin:0}
-  body{width:1200px;height:630px;overflow:hidden;font-family:Inter,"Noto Sans JP",sans-serif;color:#23221F;
-    background:radial-gradient(900px 420px at 85% -80px,rgba(245,165,36,.28),transparent 70%),#F7F6F3;position:relative;font-feature-settings:"palt" 1}
-  .dots{position:absolute;inset:0;background-image:radial-gradient(circle,#CFCCC4 1.2px,transparent 1.5px);background-size:26px 26px;opacity:.55;
-    -webkit-mask-image:linear-gradient(90deg,transparent,black 60%)}
-  .l{position:absolute;left:84px;top:96px;width:560px}
-  .logo{height:58px}
-  .pill{display:inline-flex;align-items:center;gap:10px;margin-top:44px;padding:8px 18px;border:1px solid #E6E4DE;border-radius:999px;background:#fff;font-size:22px;color:#4A4845;font-weight:500}
+  body{width:1200px;height:630px;overflow:hidden;font-family:Inter,"Noto Sans JP",sans-serif;color:#fff;background:#14110d;position:relative;font-feature-settings:"palt" 1}
+  .photo{position:absolute;left:120px;top:-30px;width:1200px;height:auto}
+  .shade{position:absolute;inset:0;background:linear-gradient(90deg,#14110d 0%,#14110d 10%,rgba(14,12,9,.72) 38%,rgba(14,12,9,.08) 62%)}
+  .l{position:absolute;left:72px;top:92px;width:600px}
+  .logo{height:54px}
+  .pill{display:inline-flex;align-items:center;gap:10px;margin-top:40px;padding:8px 18px;border:1px solid rgba(255,255,255,.22);border-radius:999px;background:rgba(255,255,255,.1);font-size:21px;color:rgba(255,255,255,.92);font-weight:500}
   .pill i{width:10px;height:10px;border-radius:50%;background:#F5A524}
-  h1{margin:28px 0 0;font-size:68px;line-height:1.22;letter-spacing:-.01em;font-weight:700}
-  h1 b{position:relative;font-weight:700}
-  h1 b::after{content:"";position:absolute;left:0;right:0;bottom:8px;height:18px;border-radius:9px;background:rgba(245,165,36,.45);z-index:-1}
-  p{margin:26px 0 0;font-size:24px;color:#6F6C66;font-weight:500}
-  .hero{position:absolute;right:-24px;top:62px;width:570px}
+  h1{margin:26px 0 0;font-size:70px;line-height:1.2;letter-spacing:-.01em;font-weight:700;text-shadow:0 2px 18px rgba(0,0,0,.35)}
+  h1 b{position:relative;font-weight:700;z-index:0}
+  h1 b::after{content:"";position:absolute;left:0;right:0;bottom:8px;height:18px;border-radius:9px;background:rgba(245,165,36,.75);z-index:-1}
+  p{margin:24px 0 0;font-size:24px;color:rgba(255,255,255,.86);font-weight:500}
 </style></head><body>
-<div class="dots"></div>
-<img class="hero" src="${asset("brand/lp/hero.svg")}">
+<img class="photo" src="${dataUri("brand/lp/photo-hero.jpg", "image/jpeg")}">
+<div class="shade"></div>
 <div class="l">
-  <img class="logo" src="${asset("brand/zagumi-logo.svg")}">
+  <img class="logo" src="${dataUri("brand/zagumi-logo-white.svg", "image/svg+xml")}">
   <div class="pill"><i></i>小劇場・イマーシブ公演のための座組の道具箱</div>
   <h1>座組のことは、<br><b>ZAGUMI</b> で。</h1>
   <p>スケジュール・シフト・チケットを 1 つのアカウントで</p>

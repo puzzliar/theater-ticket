@@ -75,10 +75,12 @@
 | `public/brand/lp/photo-home.jpg`(+ `-800`) | 利用シーン 01: 自宅でスマートフォンから予定を確認するキャスト | 同上 |
 | `public/brand/lp/photo-keiko.jpg`(+ `-800`) | 利用シーン 02: 稽古場で PC から進捗を見る演出家 | 同上 |
 | `public/brand/lp/photo-uketsuke.jpg`(+ `-800`) | 利用シーン 03: 小劇場の受付でタブレットから物販を管理する制作 | 同上 |
-| `public/brand/lp/hero.svg` | 円になって座る座組と、予定表・チケット・シフト表・精算書(現在は SNS 共有画像でのみ使用) | `node docs/lp-gen.mjs` |
+| `public/brand/lp/why-before.webp`(+ `-640`) | 課題「これまで」の挿絵: チャット通知・紙の予定表・表計算・付箋・電卓に囲まれて頭を抱える制作(灰色中心、透過) | 画像生成(フラットなイラスト、透過背景) |
+| `public/brand/lp/why-after.webp`(+ `-640`) | 課題「ZAGUMI なら」の挿絵: 1 つのアプリ画面を中心に、スマートフォンを持つキャストとチケット・シフト・精算がつながる(琥珀中心、透過) | 同上 |
+| `public/brand/lp/hero.svg` | 円になって座る座組と、予定表・チケット・シフト表・精算書(現在 LP では未使用) | `node docs/lp-gen.mjs` |
 | `public/brand/lp/service-*.svg` | サービスごとの画面イメージ(schedule / shift / ticket / goods / pay) | 同上 |
 | `public/brand/lp/modes.svg` | 主催者モードと出演者モードの切り替え | 同上 |
-| `public/brand/lp/og.png` | SNS 共有画像(1200x630)。`layout.tsx` の `openGraph` が brand のときだけ参照 | `node docs/lp-og.mjs`(Playwright が必要。イラストを作り直したら再生成) |
+| `public/brand/lp/og.png` | SNS 共有画像(1200x630)。ヒーロー写真 `photo-hero.jpg` を右に寄せ、左の暗い部分にロゴと見出しを重ねる。`layout.tsx` の `openGraph` が brand のときだけ参照 | `node docs/lp-og.mjs`(Playwright が必要。ヒーロー写真を作り直したら再生成。sharp で `png({palette:true})` に減色すると 200KB 前後) |
 
 - イラストは文字を入れない(`<img>` では Web フォントが効かないため)。ラベルの入る図(アカウント図・公演の流れ)は `BrandLanding.tsx` に直接 SVG / HTML で描く
 - アカウント図のサービスの位置は上の「サービスごとの琥珀の点」と同じ割り当て。サービスを増やしたら両方を揃える
