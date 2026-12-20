@@ -21,7 +21,7 @@ export const metadata: Metadata = {
           title: "ZAGUMI — 座組のことは、ZAGUMI で。",
           description: APP_DESCRIPTION,
           locale: "ja_JP",
-          images: [{ url: "/brand/lp/og.png", width: 1200, height: 630, alt: "ZAGUMI 座組のことは、ZAGUMI で。" }],
+          images: [{ url: "/brand/lp/og.png", width: 1200, height: 630, alt: "ZAGUMI 芝居に集中したい。でも、調整は減らない。小劇場の舞台で台本を手に稽古をする俳優たちと、スマートフォンで予定表を見る舞台監督" }],
         },
         twitter: { card: "summary_large_image", images: ["/brand/lp/og.png"] },
       }
