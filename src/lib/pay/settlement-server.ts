@@ -1,6 +1,8 @@
 import "server-only";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { calcGuarantee, type SoldUnit } from "@/lib/guarantee";
+import { loadMerchBackByCast } from "@/lib/merch-server";
+import type { MerchBackSummary } from "@/lib/merch";
 import {
   computeSettlement,
   type LineKind,
@@ -12,7 +14,7 @@ import {
 import { isOrgAdmin, type PayProduction } from "@/lib/pay/access";
 
 // 座組精算の集計。メンバーは公演の参加者(rh_participants)から取り込み、
-// チケットバックとキャスト代払いは、公演に紐づいた ZAGUMIチケットの公演のキャスト(tk_cast_id)から取る。
+// チケットバック・物販バックとキャスト代払いは、公演に紐づいた ZAGUMIチケットの公演のキャスト(tk_cast_id)から取る。
 
 export interface PayMember {
   id: string;
@@ -159,11 +161,14 @@ export async function loadSettlementBoard(production: PayProduction): Promise<Se
   let stageList: { id: string; name: string; starts_at: string }[] = [];
   let castList: { id: string; name: string; user_id: string | null }[] = [];
   let orderList: OrderWithItems[] = [];
+  let merchBackByCast = new Map<string, MerchBackSummary>();
   if (tkEventId) {
-    const [{ data: stages }, { data: casts }] = await Promise.all([
+    const [{ data: stages }, { data: casts }, merchBack] = await Promise.all([
       admin.from("tk_stages").select("id, name, starts_at").eq("event_id", tkEventId),
       admin.from("tk_casts").select("id, name, user_id").eq("event_id", tkEventId).order("name"),
+      loadMerchBackByCast(tkEventId),
     ]);
+    merchBackByCast = merchBack;
     stageList = stages ?? [];
     castList = casts ?? [];
     const stageIds = stageList.map((s) => s.id);
@@ -192,6 +197,7 @@ export async function loadSettlementBoard(production: PayProduction): Promise<Se
     const warnings: string[] = [];
 
     let ticketBack: SettlementInput["ticketBack"] = null;
+    let merchBack: SettlementInput["merchBack"] = null;
     let castPaidOrders: SettlementInput["castPaidOrders"] = [];
     const cast = m.tk_cast_id ? castById.get(m.tk_cast_id) : undefined;
     if (m.tk_cast_id && tkEventId) {
@@ -205,6 +211,7 @@ export async function loadSettlementBoard(production: PayProduction): Promise<Se
         ),
       );
       ticketBack = { amount: calcGuarantee(units), count: units.length, sales: counted.reduce((s, o) => s + o.total, 0) };
+      merchBack = merchBackByCast.get(m.tk_cast_id) ?? null;
       castPaidOrders = organizerSettled.map((o) => ({
         id: o.id,
         buyer_name: o.buyer_name,
@@ -231,6 +238,7 @@ export async function loadSettlementBoard(production: PayProduction): Promise<Se
       baseFee: m.base_fee,
       withholding: m.withholding,
       ticketBack,
+      merchBack,
       claims: myClaims
         .filter((c) => c.status === "approved")
         .map((c) => ({ id: c.id, description: c.description, category: c.category, amount: c.amount, spent_on: c.spent_on })),

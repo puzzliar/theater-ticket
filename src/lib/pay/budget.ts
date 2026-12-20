@@ -2,7 +2,7 @@
 //
 // 用語:
 // - 予算   : 予算項目に設定した計画額
-// - 実績   : 入力された入出金(経費精算の承認分を含む)+ システム連動値(チケット売上・キャストギャラ)
+// - 実績   : 入力された入出金(経費精算の承認分を含む)+ システム連動値(チケット売上・キャストギャラ・物販売上・物販バック)
 // - 着地見込み(収支予測):
 //     確定済み項目 → 実績
 //     未確定項目   → max(予算, 実績)   (予算超過していれば実績を採用)
@@ -10,7 +10,7 @@
 //     承認待ちの経費申請 → 支出見込みに加算(保守的に見積もる)
 
 export type BudgetKind = "income" | "expense";
-export type AutoSource = "ticket_sales" | "cast_guarantee";
+export type AutoSource = "ticket_sales" | "cast_guarantee" | "merch_sales" | "merch_back";
 export type ClaimStatus = "pending" | "approved" | "rejected" | "reimbursed";
 
 export const INCOME_CATEGORIES = [
@@ -45,7 +45,14 @@ export const KIND_LABEL: Record<BudgetKind, string> = { income: "収入", expens
 export const AUTO_SOURCE_LABEL: Record<AutoSource, string> = {
   ticket_sales: "チケット売上と連動",
   cast_guarantee: "チケットバックと連動",
+  merch_sales: "物販売上と連動",
+  merch_back: "物販バックと連動",
 };
+
+export const AUTO_SOURCES = Object.keys(AUTO_SOURCE_LABEL) as AutoSource[];
+export function isAutoSource(v: string | null | undefined): v is AutoSource {
+  return !!v && (AUTO_SOURCES as string[]).includes(v);
+}
 
 export const CLAIM_STATUS_LABEL: Record<ClaimStatus, string> = {
   pending: "承認待ち",
@@ -69,11 +76,12 @@ export const BUDGET_TEMPLATE: {
   auto_source?: AutoSource;
 }[] = [
   { kind: "income", category: "チケット収入", name: "チケット売上", auto_source: "ticket_sales" },
-  { kind: "income", category: "物販収入", name: "物販売上" },
+  { kind: "income", category: "物販収入", name: "物販売上", auto_source: "merch_sales" },
   { kind: "income", category: "助成金", name: "助成金・補助金" },
   { kind: "expense", category: "劇場費", name: "劇場使用料" },
   { kind: "expense", category: "稽古場費", name: "稽古場代" },
   { kind: "expense", category: "出演料", name: "チケットバック", auto_source: "cast_guarantee" },
+  { kind: "expense", category: "出演料", name: "キャスト物販バック", auto_source: "merch_back" },
   { kind: "expense", category: "出演料", name: "出演料(固定)" },
   { kind: "expense", category: "スタッフ費", name: "スタッフ人件費" },
   { kind: "expense", category: "舞台美術", name: "美術製作費" },
@@ -117,6 +125,8 @@ export interface PendingClaim {
 export interface AutoActuals {
   ticket_sales: number;
   cast_guarantee: number;
+  merch_sales: number; // ZAGUMIチケットの座組物販の確定売上
+  merch_back: number; // 物販バック合計
 }
 
 export interface BudgetLine {

@@ -303,6 +303,8 @@ export default async function ProductionBudgetPage({ params }: { params: Promise
               <option value="">実績は手入力</option>
               <option value="ticket_sales">実績をチケット売上と連動(収入)</option>
               <option value="cast_guarantee">実績をチケットバックと連動(支出)</option>
+              <option value="merch_sales">実績を物販売上と連動(収入)</option>
+              <option value="merch_back">実績を物販バックと連動(支出)</option>
             </select>
             <input name="note" placeholder="メモ(任意)" className={`${inputCls} sm:col-span-2`} />
           </div>

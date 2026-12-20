@@ -57,13 +57,13 @@ export default async function SettlementPage({ params }: { params: Promise<{ pro
       />
 
       <p className="text-sm text-muted">
-        メンバーごとに「報酬(固定ギャラ+チケットバック+調整) − 源泉徴収 + 立替経費 − 控除(キャスト代払いなど)」を差し引きして精算書を作ります。
+        メンバーごとに「報酬(固定ギャラ+チケットバック+物販バック+調整) − 源泉徴収 + 立替経費 − 控除(キャスト代払いなど)」を差し引きして精算書を作ります。
         確定した精算書は、本人が ZAGUMI精算にログインして確認・印刷できます。
       </p>
 
       {!production.tk_event_id && (
         <p className="rounded-lg border border-line bg-surface-2 px-3 py-2 text-sm text-fg-2">
-          ZAGUMIチケットの公演が紐づいていないため、チケットバックとキャスト代払いは計算に入りません。
+          ZAGUMIチケットの公演が紐づいていないため、チケットバック・物販バックとキャスト代払いは計算に入りません。
           <Link href={`/p/${productionId}`} className="ml-1 text-accent-text hover:underline">予算・収支のページ</Link>で紐づけられます。
         </p>
       )}
@@ -100,7 +100,7 @@ export default async function SettlementPage({ params }: { params: Promise<{ pro
             <p>
               どのメンバーにも割り当てられていないチケットのキャスト: {board.unmappedCasts.map((c) => c.name).join("、")}
               <span className="block text-xs text-sky-800">
-                メンバーの基本設定で「チケットのキャスト」を選ぶと、チケットバックとキャスト代払いが精算に入ります。
+                メンバーの基本設定で「チケットのキャスト」を選ぶと、チケットバック・物販バックとキャスト代払いが精算に入ります。
               </span>
             </p>
           )}
@@ -361,7 +361,7 @@ function MemberCard({
                     <option key={k} value={k}>{ADJUSTMENT_KIND_HINT[k]}</option>
                   ))}
                 </select>
-                <input name="label" required placeholder="項目名(例: 物販バック)" className={inputCls} />
+                <input name="label" required placeholder="項目名(例: 稽古手当)" className={inputCls} />
                 <input name="amount" required inputMode="numeric" placeholder="金額(円)" className={inputCls} />
                 <input name="note" placeholder="メモ(任意)" className={inputCls} />
                 <div className="sm:col-span-2">

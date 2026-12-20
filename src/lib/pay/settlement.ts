@@ -2,14 +2,16 @@
 //
 //   差引支払額 = 報酬合計 − 源泉徴収税額 + 立替・実費 − 控除
 //
-// 報酬   : 固定ギャラ + チケットバック(ZAGUMIチケットの扱い売上からギャラルールで算出) + 報酬調整(物販バック等)
+// 報酬   : 固定ギャラ + チケットバック(ZAGUMIチケットの扱い売上からギャラルールで算出)
+//          + 物販バック(ZAGUMIチケットの座組物販。販売時のバックルールで算出) + 報酬調整(手当等)
 // 立替   : 承認済み・未精算の経費申請 + 実費調整(源泉対象外)
 // 控除   : キャスト代払い(主催と現金精算)の注文代金 + 控除調整(前払い・ノルマ不足分など)
 
-export const SETTLEMENT_CALC_VERSION = 1;
+// v2: 物販バック(merch_back)の明細を追加
+export const SETTLEMENT_CALC_VERSION = 2;
 
 export type LineKind = "fee" | "reimbursement" | "deduction";
-export type LineSource = "base_fee" | "ticket_back" | "expense_claim" | "cast_paid_order" | "adjustment";
+export type LineSource = "base_fee" | "ticket_back" | "merch_back" | "expense_claim" | "cast_paid_order" | "adjustment";
 
 export interface SettlementLine {
   kind: LineKind;
@@ -32,6 +34,7 @@ export interface SettlementInput {
   baseFee: number;
   withholding: boolean;
   ticketBack: { amount: number; count: number; sales: number } | null; // キャストのみ
+  merchBack: { amount: number; qty: number; sales: number } | null; // キャストのみ(扱い・個別グッズの物販)
   claims: { id: string; description: string; category: string; amount: number; spent_on: string }[];
   castPaidOrders: { id: string; buyer_name: string; stageName: string; total: number; qty: number }[];
   adjustments: { id: string; kind: LineKind; label: string; amount: number; note: string }[];
@@ -44,7 +47,7 @@ export const LINE_KIND_LABEL: Record<LineKind, string> = {
 };
 
 export const ADJUSTMENT_KIND_HINT: Record<LineKind, string> = {
-  fee: "報酬(源泉対象): 物販バック・手当など",
+  fee: "報酬(源泉対象): 手当など",
   reimbursement: "実費(源泉対象外): 交通費の実費など",
   deduction: "控除・請求: 前払い済み・ノルマ不足分など",
 };
@@ -82,6 +85,15 @@ export function buildSettlementLines(input: SettlementInput): SettlementLine[] {
       label: "チケットバック",
       amount: input.ticketBack.amount,
       detail: `扱い ${input.ticketBack.count}枚 / 売上 ¥${input.ticketBack.sales.toLocaleString("ja-JP")}`,
+    });
+  }
+  if (input.merchBack && input.merchBack.amount > 0) {
+    lines.push({
+      kind: "fee",
+      source: "merch_back",
+      label: "物販バック",
+      amount: input.merchBack.amount,
+      detail: `扱い ${input.merchBack.qty}点 / 売上 ¥${input.merchBack.sales.toLocaleString("ja-JP")}`,
     });
   }
   for (const a of input.adjustments.filter((a) => a.kind === "fee")) {

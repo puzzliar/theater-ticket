@@ -1,6 +1,7 @@
 import "server-only";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { calcGuarantee, type SoldUnit } from "@/lib/guarantee";
+import { loadMerchBackByCast } from "@/lib/merch-server";
 import {
   summarizeBudget,
   type ActualEntry,
@@ -10,10 +11,32 @@ import {
 } from "@/lib/pay/budget";
 import type { PayProduction } from "@/lib/pay/access";
 
-// ZAGUMIチケットからの連動値(確定売上・チケットバック見込み)。チケットの管理画面の売上サマリと同じ基準。
-// 公演がチケットの公演に紐づいていなければ 0
+const NO_AUTO: AutoActuals = { ticket_sales: 0, cast_guarantee: 0, merch_sales: 0, merch_back: 0 };
+
+// ZAGUMIチケットからの連動値(確定売上・チケットバック見込み・座組物販の売上と物販バック)。
+// チケットの管理画面の売上サマリ・座組物販の集計と同じ基準。公演がチケットの公演に紐づいていなければ 0
 export async function loadAutoActuals(tkEventId: string | null): Promise<AutoActuals> {
-  if (!tkEventId) return { ticket_sales: 0, cast_guarantee: 0 };
+  if (!tkEventId) return NO_AUTO;
+  const [ticket, merch] = await Promise.all([loadTicketActuals(tkEventId), loadMerchActuals(tkEventId)]);
+  return { ...ticket, ...merch };
+}
+
+async function loadMerchActuals(tkEventId: string): Promise<Pick<AutoActuals, "merch_sales" | "merch_back">> {
+  const [{ data: orders }, backByCast] = await Promise.all([
+    supabaseAdmin()
+      .from("tk_merch_orders")
+      .select("total")
+      .eq("event_id", tkEventId)
+      .eq("status", "active")
+      .eq("payment_status", "paid"),
+    loadMerchBackByCast(tkEventId),
+  ]);
+  let back = 0;
+  for (const b of backByCast.values()) back += b.amount;
+  return { merch_sales: (orders ?? []).reduce((s, o) => s + o.total, 0), merch_back: back };
+}
+
+async function loadTicketActuals(tkEventId: string): Promise<Pick<AutoActuals, "ticket_sales" | "cast_guarantee">> {
   const admin = supabaseAdmin();
   const { data: stages } = await admin.from("tk_stages").select("id").eq("event_id", tkEventId);
   const stageIds = (stages ?? []).map((s) => s.id);
