@@ -148,19 +148,19 @@ export default function BrandLanding() {
           <div className="max-w-xl">
             <p className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs text-white/90 backdrop-blur">
               <span className="h-1.5 w-1.5 rounded-full bg-accent" />
-              小劇場・イマーシブ公演のための座組の道具箱
+              小劇場・イマーシブ公演をつくる座組へ
             </p>
             <h1 className="mt-6 text-4xl font-bold leading-[1.2] tracking-tight drop-shadow-[0_2px_16px_rgb(0_0_0/0.35)] sm:text-6xl">
-              座組のことは、
-              <br />
               <span className="relative inline-block">
-                <span className="relative z-10">ZAGUMI</span>
+                <span className="relative z-10">芝居</span>
                 <span aria-hidden className="absolute inset-x-0 bottom-1 z-0 h-3 rounded-full bg-accent/70 sm:bottom-2 sm:h-4" />
-              </span>{" "}
-              で。
+              </span>
+              に集中したい。
+              <br />
+              でも、調整は減らない。
             </h1>
-            <p className="mt-6 max-w-lg text-base leading-relaxed text-white/85 sm:text-lg lg:max-w-md">
-              稽古の予定、本番のシフト、チケットの販売。公演を支える裏方の仕事を、主催者とキャストが 1 つのアカウントで使えるサービス群です。
+            <p className="mt-6 max-w-lg text-base leading-relaxed text-white/85 [word-break:auto-phrase] sm:text-lg lg:max-w-md">
+              稽古の召集、出欠の確認、本番のシフト、チケットの取り置き、公演後の精算。ZAGUMI は座組の裏方仕事を 1 つのアカウントにまとめて、主催者にもキャストにも、芝居に向かう時間を返します。
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               {startUrl && <a href={startUrl} className={btnPrimary}>無料ではじめる<span aria-hidden>→</span></a>}
@@ -183,8 +183,8 @@ export default function BrandLanding() {
         <div className="mx-auto max-w-6xl px-4 py-20 sm:py-24">
           <SectionHead
             eyebrow="WHY ZAGUMI"
-            title={<>裏方の仕事、<br />あちこちに散らばっていませんか。</>}
-            lead="公演の準備は、日程調整・シフト・チケット・精算と、使う道具がばらばらになりがちです。ZAGUMI は座組の仕事を 1 つのアカウントにまとめます。"
+            title={<>稽古が終わってから、<br />もうひとつの仕事がはじまる。</>}
+            lead="次の稽古の召集、来られない人への連絡、シフトの穴埋め、取り置きの集計。情報があちこちに散らばるほど、確認と転記が増えていきます。"
           />
           <div className="lp-reveal mt-14 grid items-stretch gap-8 md:grid-cols-[1fr_auto_1fr]">
             <div className="rounded-2xl border border-dashed border-line-strong bg-bg p-6">
@@ -205,7 +205,7 @@ export default function BrandLanding() {
                   <li key={t} className={`rounded-lg border border-line bg-surface px-3 py-2 text-sm text-fg-2 shadow-[var(--shadow-card)] ${["-rotate-2", "rotate-1", "-rotate-1", "rotate-2", "rotate-0"][i]}`}>{t}</li>
                 ))}
               </ul>
-              <p className="mt-5 text-sm leading-relaxed text-muted">最新の情報がどこにあるか分からない。主催者に確認が集中し、精算は公演後に手作業で。</p>
+              <p className="mt-5 text-sm leading-relaxed text-muted">最新の日程はどれ? 誰が何回出る? 取り置きは何枚? 確認は主催者に集中し、精算は公演後に手作業で。</p>
             </div>
             <div aria-hidden className="flex items-center justify-center text-accent">
               <svg viewBox="0 0 48 48" className="h-12 w-12 rotate-90 md:rotate-0"><circle cx="24" cy="24" r="23" fill="currentColor" opacity="0.15" /><path d="M16 24h16m-6-6 6 6-6 6" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg>
@@ -460,7 +460,7 @@ export default function BrandLanding() {
           <div className="relative">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/brand/zagumi-logo-white.svg" alt="ZAGUMI" width={180} height={48} className="mx-auto h-10 w-auto" />
-            <h2 className="mt-8 text-2xl font-bold leading-snug tracking-tight sm:text-4xl">次の公演の準備を、ZAGUMI で。</h2>
+            <h2 className="mt-8 text-2xl font-bold leading-snug tracking-tight sm:text-4xl">次の公演が決まったら、<br />座組のことは ZAGUMI で。</h2>
             <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-white/70 sm:text-base">現在はクローズド β として招待制で運用しています。主催者から招待リンクを受け取った方は、そのリンクから参加できます。</p>
             <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
               {startUrl && <a href={startUrl} className={btnPrimary}>無料ではじめる<span aria-hidden>→</span></a>}
