@@ -4,6 +4,8 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import { SITE_URL } from "@/lib/constants";
 import { yen, fmtDateTime, PAYMENT_STATUS_LABEL, PAYMENT_METHOD_LABEL, SETTLEMENT_LABEL } from "@/lib/format";
 import { calcGuarantee, type SoldUnit } from "@/lib/guarantee";
+import { calcMerchBack } from "@/lib/merch";
+import { loadMyMerchItems } from "@/lib/merch-server";
 import GuestReservationForm from "./GuestReservationForm";
 import { castCancelReservation } from "./actions";
 
@@ -24,7 +26,7 @@ export default async function CastPage() {
   const sections = [];
   for (const cast of myCasts ?? []) {
     const event = cast.tk_events as unknown as { id: string; name: string };
-    const [{ data: stages }, { data: seatClasses }, { data: orders }] = await Promise.all([
+    const [{ data: stages }, { data: seatClasses }, { data: orders }, merchItems, { count: merchProductCount }] = await Promise.all([
       admin.from("tk_stages").select("id, name, starts_at").eq("event_id", cast.event_id).order("starts_at"),
       admin.from("tk_seat_classes").select("id, name, price, area_id, tk_areas!inner(kind)").eq("event_id", cast.event_id),
       admin
@@ -32,8 +34,24 @@ export default async function CastPage() {
         .select("*, tk_order_items(id, qty, unit_price, guarantee_snapshot), tk_guest_reservations(guest_name, note)")
         .eq("cast_id", cast.id)
         .order("created_at", { ascending: false }),
+      // 物販は自分に帰属する明細のみ(他キャストの売上は取得しない)
+      loadMyMerchItems(cast.id),
+      admin
+        .from("tk_merch_products")
+        .select("id", { count: "exact", head: true })
+        .eq("event_id", cast.event_id)
+        .eq("is_active", true)
+        .contains("channels", ["online"]),
     ]);
-    sections.push({ cast, event, stages: stages ?? [], seatClasses: seatClasses ?? [], orders: orders ?? [] });
+    sections.push({
+      cast,
+      event,
+      stages: stages ?? [],
+      seatClasses: seatClasses ?? [],
+      orders: orders ?? [],
+      merchItems,
+      hasMerchShop: (merchProductCount ?? 0) > 0,
+    });
   }
 
   return (
@@ -44,7 +62,7 @@ export default async function CastPage() {
         <p className="text-muted">出演公演がまだ登録されていません。主催者にお問い合わせください。</p>
       )}
 
-      {sections.map(({ cast, event, stages, seatClasses, orders }) => {
+      {sections.map(({ cast, event, stages, seatClasses, orders, merchItems, hasMerchShop }) => {
         const active = orders.filter((o) => o.status === "active");
         const paid = active.filter((o) => o.payment_status === "paid");
         const pending = active.filter((o) => o.payment_status === "pending");
@@ -55,6 +73,8 @@ export default async function CastPage() {
         );
         const sales = paid.reduce((s, o) => s + o.total, 0);
         const soldCount = units.length;
+        const ticketBack = calcGuarantee(units);
+        const merch = calcMerchBack(merchItems);
         const byStage = new Map<string, number>();
         for (const o of paid) {
           const q = (o.tk_order_items ?? []).reduce((s: number, i: { qty: number }) => s + i.qty, 0);
@@ -70,6 +90,11 @@ export default async function CastPage() {
                 <span className="text-accent-text">{SITE_URL}/e/{event.id}?c={cast.slug}</span>
                 (このURL経由の購入は自動的にあなたの扱いになります)
               </p>
+              {hasMerchShop && (
+                <p className="mt-1 break-all text-xs text-dim">
+                  グッズ事前販売URL: <span className="text-accent-text">{SITE_URL}/e/{event.id}/merch?c={cast.slug}</span>
+                </p>
+              )}
             </div>
 
             {/* リアルタイム売上 */}
@@ -81,8 +106,10 @@ export default async function CastPage() {
               </div>
               <div className="rounded-xl border border-line bg-surface p-4">
                 <p className="text-sm text-muted">ギャラ見込み(チケット分)</p>
-                <p className="text-2xl font-bold">{yen(calcGuarantee(units))}</p>
-                <p className="text-xs text-dim">物販との合算は物販システム側で確認</p>
+                <p className="text-2xl font-bold">{yen(ticketBack)}</p>
+                <p className="text-xs text-dim">
+                  物販バック {yen(merch.amount)} ／ 合計 <span className="text-fg-2">{yen(ticketBack + merch.amount)}</span>
+                </p>
               </div>
               <div className="rounded-xl border border-line bg-surface p-4">
                 <p className="text-sm text-muted">ステージ別枚数</p>
@@ -93,6 +120,21 @@ export default async function CastPage() {
                 ))}
               </div>
             </div>
+
+            {/* 物販(自分の扱い + 自分の個別商品) */}
+            {merch.qty > 0 && (
+              <div className="rounded-xl border border-line bg-surface p-4">
+                <p className="text-sm text-muted">物販(あなたの扱い・あなたの個別グッズ)</p>
+                <p className="text-sm text-fg-2">
+                  {merch.qty}点 ／ 売上 {yen(merch.sales)} ／ 物販バック <span className="font-semibold text-accent-text">{yen(merch.amount)}</span>
+                </p>
+                <p className="mt-1 text-xs text-dim">
+                  {[...merchItems.reduce((m, i) => m.set(i.product_name, (m.get(i.product_name) ?? 0) + i.qty), new Map<string, number>())]
+                    .map(([name, q]) => `${name} ${q}点`)
+                    .join("、")}
+                </p>
+              </div>
+            )}
 
             {/* ゲスト予約 */}
             <div className="space-y-3">

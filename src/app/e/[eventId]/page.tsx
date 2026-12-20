@@ -30,6 +30,13 @@ export default async function EventPage({
     .eq("event_id", eventId)
     .order("starts_at");
 
+  const { count: merchCount } = await admin
+    .from("tk_merch_products")
+    .select("id", { count: "exact", head: true })
+    .eq("event_id", eventId)
+    .eq("is_active", true)
+    .contains("channels", ["online"]);
+
   const now = new Date().toISOString();
   const castParam = c ? `?c=${encodeURIComponent(c)}` : "";
 
@@ -74,6 +81,20 @@ export default async function EventPage({
           );
         })}
       </div>
+      {(merchCount ?? 0) > 0 && (
+        <div className="flex items-center justify-between rounded-xl border border-line bg-surface p-4">
+          <div>
+            <p className="font-medium">グッズ事前販売</p>
+            <p className="text-sm text-muted">オンラインで購入して、当日会場で受け取れます</p>
+          </div>
+          <Link
+            href={`/e/${eventId}/merch${castParam}`}
+            className="rounded-lg border border-accent px-4 py-2 text-sm font-semibold text-accent-text hover:bg-accent-soft"
+          >
+            グッズを見る
+          </Link>
+        </div>
+      )}
     </div>
   );
 }

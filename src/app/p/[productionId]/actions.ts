@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { audit } from "@/lib/core/session";
 import { assertProductionAdmin } from "@/lib/pay/access";
-import { BUDGET_TEMPLATE, itemPlannedAmount, type BudgetKind } from "@/lib/pay/budget";
+import { BUDGET_TEMPLATE, isAutoSource, itemPlannedAmount, type BudgetKind } from "@/lib/pay/budget";
 
 // 公演ごとの主催操作: 予算項目・実績・経費申請の審査・チケットの公演の紐づけ
 
@@ -84,7 +84,7 @@ export async function createBudgetItem(productionId: string, formData: FormData)
       unit_price: unitPrice,
       quantity,
       amount,
-      auto_source: autoSource === "ticket_sales" || autoSource === "cast_guarantee" ? autoSource : null,
+      auto_source: isAutoSource(autoSource) ? autoSource : null,
       note: str(formData, "note"),
       sort_order: await nextItemOrder(productionId),
     });

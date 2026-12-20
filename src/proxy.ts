@@ -10,7 +10,7 @@ const TICKET_URL = process.env.NEXT_PUBLIC_TICKET_SITE_URL || (BRAND_DOMAIN ? `h
 const SCHEDULE_URL = process.env.NEXT_PUBLIC_SCHEDULE_SITE_URL || process.env.NEXT_PUBLIC_REHEARSAL_SITE_URL || (BRAND_DOMAIN ? `https://schedule.${BRAND_DOMAIN}` : null);
 const PAY_URL = process.env.NEXT_PUBLIC_PAY_SITE_URL || (BRAND_DOMAIN ? `https://pay.${BRAND_DOMAIN}` : null);
 
-const TICKET_ONLY = ["/admin", "/cast", "/reception", "/e", "/my", "/order", "/portal", "/api/checkout", "/api/guest-reservation", "/api/pay", "/api/stripe", "/api/cron/send-reminders"];
+const TICKET_ONLY = ["/admin", "/cast", "/reception", "/e", "/my", "/order", "/portal", "/merch", "/api/checkout", "/api/guest-reservation", "/api/pay", "/api/merch", "/api/stripe", "/api/cron/send-reminders"];
 // スケジュールとシフトで共通の rh_ 基盤のパス
 const RH_COMMON = ["/rehearsal", "/me", "/o", "/orgs", "/join", "/onboarding", "/platform", "/signup", "/auth/line", "/api/google", "/api/ical", "/api/line", "/api/push", "/api/me", "/api/cron/rehearsal-notify"];
 // スケジュールだけの機能(空き状況の共有、公式サイト、セルフ公演の引き渡し)
@@ -78,8 +78,8 @@ export function proxy(req: NextRequest) {
 // matcher は静的である必要があるため全サービス分を列挙する
 export const config = {
   matcher: [
-    "/admin/:path*", "/cast/:path*", "/reception/:path*", "/e/:path*", "/my/:path*", "/order/:path*", "/portal/:path*",
-    "/api/checkout/:path*", "/api/guest-reservation/:path*", "/api/pay/:path*", "/api/stripe/:path*", "/api/cron/send-reminders/:path*",
+    "/admin/:path*", "/cast/:path*", "/reception/:path*", "/e/:path*", "/my/:path*", "/order/:path*", "/portal/:path*", "/merch/:path*",
+    "/api/checkout/:path*", "/api/guest-reservation/:path*", "/api/pay/:path*", "/api/merch/:path*", "/api/stripe/:path*", "/api/cron/send-reminders/:path*",
     "/rehearsal/:path*", "/me/:path*", "/o/:path*", "/orgs/:path*", "/join/:path*", "/onboarding/:path*", "/platform/:path*", "/signup/:path*", "/auth/:path*", "/login", "/a/:path*", "/handover/:path*",
     "/api/google/:path*", "/api/ical/:path*", "/api/line/:path*", "/api/push/:path*", "/api/me/:path*", "/api/cron/rehearsal-notify/:path*",
     "/home/:path*", "/p/:path*", "/expenses/:path*", "/settlements/:path*",
