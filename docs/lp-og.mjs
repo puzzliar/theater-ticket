@@ -17,24 +17,24 @@ const html = `<!doctype html><html lang="ja"><head><meta charset="utf-8">
 <style>
   html,body{margin:0}
   body{width:1200px;height:630px;overflow:hidden;font-family:Inter,"Noto Sans JP",sans-serif;color:#fff;background:#14110d;position:relative;font-feature-settings:"palt" 1}
-  .photo{position:absolute;left:120px;top:-30px;width:1200px;height:auto}
-  .shade{position:absolute;inset:0;background:linear-gradient(90deg,#14110d 0%,#14110d 10%,rgba(14,12,9,.72) 38%,rgba(14,12,9,.08) 62%)}
-  .l{position:absolute;left:72px;top:92px;width:600px}
+  .photo{position:absolute;left:190px;top:-30px;width:1200px;height:auto}
+  .shade{position:absolute;inset:0;background:linear-gradient(90deg,#14110d 0%,#14110d 14%,rgba(14,12,9,.74) 42%,rgba(14,12,9,.08) 66%)}
+  .l{position:absolute;left:72px;top:96px;width:640px}
   .logo{height:54px}
   .pill{display:inline-flex;align-items:center;gap:10px;margin-top:40px;padding:8px 18px;border:1px solid rgba(255,255,255,.22);border-radius:999px;background:rgba(255,255,255,.1);font-size:21px;color:rgba(255,255,255,.92);font-weight:500}
   .pill i{width:10px;height:10px;border-radius:50%;background:#F5A524}
-  h1{margin:26px 0 0;font-size:70px;line-height:1.2;letter-spacing:-.01em;font-weight:700;text-shadow:0 2px 18px rgba(0,0,0,.35)}
+  h1{margin:28px 0 0;font-size:58px;line-height:1.25;letter-spacing:-.01em;font-weight:700;text-shadow:0 2px 18px rgba(0,0,0,.35)}
   h1 b{position:relative;font-weight:700;z-index:0}
-  h1 b::after{content:"";position:absolute;left:0;right:0;bottom:8px;height:18px;border-radius:9px;background:rgba(245,165,36,.75);z-index:-1}
+  h1 b::after{content:"";position:absolute;left:0;right:0;bottom:6px;height:16px;border-radius:8px;background:rgba(245,165,36,.75);z-index:-1}
   p{margin:24px 0 0;font-size:24px;color:rgba(255,255,255,.86);font-weight:500}
 </style></head><body>
 <img class="photo" src="${dataUri("brand/lp/photo-hero.jpg", "image/jpeg")}">
 <div class="shade"></div>
 <div class="l">
   <img class="logo" src="${dataUri("brand/zagumi-logo-white.svg", "image/svg+xml")}">
-  <div class="pill"><i></i>小劇場・イマーシブ公演のための座組の道具箱</div>
-  <h1>座組のことは、<br><b>ZAGUMI</b> で。</h1>
-  <p>スケジュール・シフト・チケットを 1 つのアカウントで</p>
+  <div class="pill"><i></i>小劇場・イマーシブ公演をつくる座組へ</div>
+  <h1><b>芝居</b>に集中したい。<br>でも、調整は減らない。</h1>
+  <p>稽古の召集・シフト・チケット・精算を、1 つのアカウントで</p>
 </div>
 </body></html>`;
 
