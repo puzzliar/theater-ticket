@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
+import Turnstile, { TURNSTILE_ENABLED } from "@/components/Turnstile";
 import type { AreaRow, SeatClassRow, SeatRow, StockRow, TicketTypeRow } from "@/lib/types";
 import { yen } from "@/lib/format";
 import SeatMap from "@/components/SeatMap";
@@ -28,6 +29,9 @@ export default function PurchaseForm(props: Props) {
   const [buyerEmail, setBuyerEmail] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [turnstileKey, setTurnstileKey] = useState(0);
+  const onTurnstileToken = useCallback((t: string) => setTurnstileToken(t), []);
 
   const areaById = useMemo(() => new Map(props.areas.map((a) => [a.id, a])), [props.areas]);
   const typeBySc = useMemo(() => {
@@ -62,6 +66,7 @@ export default function PurchaseForm(props: Props) {
     if (items.length === 0) return setError("チケットを選択してください");
     if (!buyerName.trim()) return setError("お名前を入力してください");
     if (!/.+@.+\..+/.test(buyerEmail)) return setError("メールアドレスを正しく入力してください");
+    if (TURNSTILE_ENABLED && !turnstileToken) return setError("ボット対策の確認が終わるまでお待ちください");
     setSubmitting(true);
     try {
       const res = await fetch("/api/checkout", {
@@ -74,6 +79,7 @@ export default function PurchaseForm(props: Props) {
           buyerName: buyerName.trim(),
           buyerEmail: buyerEmail.trim(),
           items: items.map(({ ticketTypeId, qty, seatIds }) => ({ ticketTypeId, qty, seatIds })),
+          turnstileToken,
         }),
       });
       const json = await res.json();
@@ -81,6 +87,9 @@ export default function PurchaseForm(props: Props) {
       window.location.href = json.url;
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
+      // トークンは一度しか使えないので、ウィジェットを作り直す
+      setTurnstileToken("");
+      setTurnstileKey((k) => k + 1);
       setSubmitting(false);
     }
   }
@@ -225,6 +234,7 @@ export default function PurchaseForm(props: Props) {
             ))}
           </ul>
         )}
+        <Turnstile key={turnstileKey} onToken={onTurnstileToken} />
         <div className="flex items-center justify-between">
           <p className="text-lg font-semibold">合計 {yen(total)}</p>
           <button
